@@ -25,8 +25,46 @@ import { buildCastSeeds, type CastSeed, type CastStat } from '@/server/castBuild
 import { CastIdentity, RoundtableAnswerShape, RoundtableSummary } from './schemas';
 import { band } from './marketIndex';
 import { selectPersonas, type Selection } from './selection';
+import { requestContentTranslation } from './contentLocale';
+import { gatherDebateEvidence, DebateRefused } from '@/debate/sources';
+import { renderComparison, renderEvidenceItems, type EvidenceItem, type SegmentComparison } from '@/debate/evidence';
 
-export const ROUNDTABLE_PROMPT_VERSION = '1.0.0';
+/** What a roundtable shows every persona: the same evidence object a debate stores. */
+export interface RoundtableEvidence {
+  sources: { datasetVersionId: string; name: string; used: boolean; reason: string | null }[];
+  manifestHashes: string[];
+  items: EvidenceItem[];
+  statements: unknown[];
+  statementsConsidered: number;
+  focus: unknown[];
+  comparison: SegmentComparison | null;
+  notes: string[];
+}
+
+/** Gather the evidence for a roundtable's question, categories and hypothesis; none is not a failure. */
+export async function roundtableEvidence(projectId: string, question: string, categories: string[], hypothesis: string | null): Promise<RoundtableEvidence> {
+  try {
+    const g = await gatherDebateEvidence(projectId, [question, categories.join(' '), hypothesis ?? ''].join(' '), []);
+    return {
+      sources: g.sources,
+      manifestHashes: g.manifestHashes,
+      items: g.selected.items,
+      statements: g.selected.statementsSelected,
+      statementsConsidered: g.selected.statementsConsidered,
+      focus: g.selected.focus,
+      comparison: g.selected.comparison,
+      notes: g.selected.notes,
+    };
+  } catch (e) {
+    if (!(e instanceof DebateRefused)) throw e;
+    return { sources: [], manifestHashes: [], items: [], statements: [], statementsConsidered: 0, focus: [], comparison: null, notes: e.reasons.slice(0, 3) };
+  }
+}
+
+const EVIDENCE_CHARS = 9000;
+
+/** 2.0.0: personas see the survey evidence items (as the debate does) and take a stance on the hypothesis. */
+export const ROUNDTABLE_PROMPT_VERSION = '2.0.0';
 
 export type Lang = 'en' | 'zh';
 
@@ -278,14 +316,16 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
   if (rt.status === 'COMPLETED') return { roundtableId, status: 'COMPLETED' };
   const lang: Lang = rt.language === 'zh' ? 'zh' : 'en';
 
-  const personas = await prisma.persona.findMany({
+  // The panel recorded when the roundtable was requested (the ticked, approved personas).
+  const panelIds = (rt.selection as { panel?: string[] } | null)?.panel;
+  const personas = (await prisma.persona.findMany({
     where: { cohortId: rt.cohortId },
     orderBy: { createdAt: 'asc' },
     include: { versions: { orderBy: { versionNo: 'desc' }, take: 1 } },
-  });
+  })).filter((p) => !panelIds || panelIds.includes(p.id));
   await prisma.roundtable.update({
     where: { id: roundtableId },
-    data: { status: 'RUNNING', phase: 'ANSWERS', startedAt: rt.startedAt ?? new Date(), failureReason: null },
+    data: { status: 'RUNNING', phase: 'ANSWERS', startedAt: rt.startedAt ?? new Date(), failureReason: null, promptVersion: ROUNDTABLE_PROMPT_VERSION },
   });
   const cap = (await ownerSpendUsd({ roundtableId })) + env().AI_RUN_BUDGET_USD;
   let isMock = true;
@@ -306,6 +346,18 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
     }
     const active = new Set(selection.activated.map((a) => a.personaId));
     await prisma.roundtable.update({ where: { id: roundtableId }, data: { total: active.size } });
+
+    // The evidence every persona is shown — gathered once, the same items a debate on it argues from.
+    let evidence = rt.evidence as unknown as RoundtableEvidence | null;
+    if (!evidence) {
+      evidence = await roundtableEvidence(rt.projectId, rt.question, rt.categories, rt.hypothesis);
+      await prisma.roundtable.update({ where: { id: roundtableId }, data: { evidence: evidence as unknown as object } });
+    }
+    const validIds = new Set(evidence.items.map((e) => e.id));
+    const cite = (ids: string[]) => [...new Set(ids.map((i) => i.trim().toUpperCase()))].filter((i) => validIds.has(i));
+    const evidenceText = evidence.items.length
+      ? [renderEvidenceItems(evidence.items).slice(0, EVIDENCE_CHARS), '', renderComparison(evidence.comparison).slice(0, 3000)].join('\n')
+      : '';
 
     const done = new Set(rt.answers.map((a) => a.personaId));
     let index = 0;
@@ -328,9 +380,11 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
           '',
           'Published statistics for your tier:',
           ...profile.stats.map(statLine),
+          ...(evidenceText ? ['', 'Survey evidence items (latest wave per market, from data cleared for model processing), with the segment comparison computed in code:', evidenceText] : []),
           '',
           'Rules:',
-          '1. Ground your answer in the statistics and in what is typical for your tier and market. Never state a figure that is not given.',
+          '1. Ground your answer in the statistics, the evidence items and what is typical for your tier and market. Never state a figure that is not given.',
+          '   Cite the evidence items you rely on by id (e.g. "E4"). Where none addresses a point directly, reason from the nearest related item and say so.',
           '2. Score every category from 0 (I would never try a brand like that in this category) to 100 (I would definitely try one).',
           '   Use the whole range and differ between categories where your tier would differ.',
           `3. ${languageRule(lang)}`,
@@ -352,10 +406,20 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
               'Give: a one- or two-sentence quote answering the question in your own voice (under 40 words); a score and a short',
               'reason for every category; the conditions that would make you try; the barriers that would stop you; and a profile —',
               'two to four mindset traits (label and value, e.g. "Brand loyalty": "Low"), how a brand can reach you, what holds you',
-              'back, and what brand communications should do to win you.',
+              'back, and what brand communications should do to win you. List the ids of the evidence items you relied on.',
+              ...(rt.hypothesis
+                ? [
+                    '',
+                    wrapUntrusted('hypothesis under test', rt.hypothesis),
+                    'Also take a position on this hypothesis, alone, as your segment would: "support", "oppose" or "undecided", a',
+                    'confidence from 0 to 1, a short argument (under 120 words) from your segment and the evidence, and the evidence ids it rests on.',
+                  ]
+                : []),
               '',
               'Respond with JSON: { "quote": string, "scores": [{ "category": string, "score": 0..100, "reason": string }], "conditions": string[], "barriers": string[], ' +
-                '"profile": { "mindset": [{ "label": string, "value": string }], "howToReach": string[], "holdsBack": string[], "commsAdvice": string[] } }',
+                '"profile": { "mindset": [{ "label": string, "value": string }], "howToReach": string[], "holdsBack": string[], "commsAdvice": string[] }, "evidenceIds": string[]' +
+                (rt.hypothesis ? ', "hypothesis": { "stance": "support" | "oppose" | "undecided", "confidence": 0..1, "argument": string, "evidenceIds": string[] }' : '') +
+                ' }',
             ]
               .filter(Boolean)
               .join('\n'),
@@ -364,6 +428,7 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
         schemaName: 'roundtable_answer',
         schema: RoundtableAnswerShape,
         seed: deriveSeed(rt.seed, 'roundtable', p.id),
+        evidenceManifestHash: evidence.manifestHashes[0],
         budgetCapUsd: cap,
         promptTemplate: 'roundtable.answer',
         promptVersion: ROUNDTABLE_PROMPT_VERSION,
@@ -377,8 +442,13 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
           if (c && s.score !== null && !scores.some((x) => x.category === c)) scores.push({ category: c, score: s.score, reason: s.reason });
         }
         const overall = scores.length ? Math.round((scores.reduce((t, s) => t + s.score, 0) / scores.length) * 10) / 10 : null;
+        const h = rt.hypothesis ? r.value.hypothesis : undefined;
         await prisma.roundtableAnswer.create({
-          data: { ...base, ok: scores.length > 0, overall, quote: r.value.quote, scores: scores as object, conditions: r.value.conditions, barriers: r.value.barriers, profile: r.value.profile as object },
+          data: {
+            ...base, ok: scores.length > 0, overall, quote: r.value.quote, scores: scores as object, conditions: r.value.conditions, barriers: r.value.barriers, profile: r.value.profile as object,
+            evidenceIds: cite([...r.value.evidenceIds, ...(h?.evidenceIds ?? [])]),
+            ...(h && h.argument ? { stance: h.stance, confidence: h.confidence, argument: h.argument } : {}),
+          },
         });
       } else {
         await prisma.roundtableAnswer.create({ data: { ...base, ok: false, conditions: [], barriers: [] } });
@@ -399,6 +469,12 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
       ...answers.slice(0, 60).map((a) => `- ${a.market}, tier ${a.tier} (openness ${Math.round(a.overall ?? 0)}): ${(a.quote ?? '').slice(0, 300)}`),
       'Most cited barriers:',
       ...answers.flatMap((a) => a.barriers).slice(0, 40).map((b) => `- ${b.slice(0, 200)}`),
+      ...(rt.hypothesis
+        ? [
+            `Hypothesis put to the panel: ${rt.hypothesis}`,
+            `Positions, given alone: ${(['support', 'oppose', 'undecided'] as const).map((k) => `${k} ${answers.filter((a) => a.stance === k).length}`).join(', ')}`,
+          ]
+        : []),
     ].join('\n');
     const s = await callModel({
       roundtableId,
@@ -453,6 +529,8 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
         completedAt: new Date(),
       },
     });
+    // The other language, translated once on the worker; a failure here never fails the roundtable.
+    await requestContentTranslation({ kind: 'roundtable', id: roundtableId }, rt.language).catch(() => undefined);
     return { roundtableId, status: 'COMPLETED' };
   } catch (e) {
     const reason = e instanceof RoundtableFailed ? e.message : e instanceof Error ? `The roundtable stopped: ${e.message}` : 'The roundtable stopped.';

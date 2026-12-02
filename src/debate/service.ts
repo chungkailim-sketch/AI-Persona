@@ -11,6 +11,7 @@ import { authContextFor, type SessionUser } from '@/auth/session';
 import { AuthorizationError } from '@/auth/guard';
 import { enqueue } from '@/queue/queue';
 import { recordAudit } from '@/lib/audit';
+import { onPanel } from '@/roundtable/panel';
 
 export class DebateRequestRefused extends Error {
   constructor(readonly problems: string[]) {
@@ -26,6 +27,10 @@ export interface DebateRequest {
   focusSegments?: string[];
   rounds?: number;
   contextRunId?: string | null;
+  /** Continue this roundtable: same panel, and on the same hypothesis its answers open the debate. */
+  roundtableId?: string | null;
+  /** The language the agents argue in; a debate continuing a roundtable takes the roundtable's. */
+  language?: 'en' | 'zh';
 }
 
 export async function requestDebate(user: SessionUser, projectId: string, input: DebateRequest): Promise<{ debateId: string }> {
@@ -48,8 +53,16 @@ export async function requestDebate(user: SessionUser, projectId: string, input:
   });
   if (!cohort) problems.push('Choose a cohort from this project.');
   else {
-    const approved = cohort.personas.filter((p) => p.versions[0]?.approval === 'APPROVED').length;
+    const approved = cohort.personas.filter((p) => onPanel(p.versions[0])).length;
     if (approved < 2) problems.push('The cohort needs at least two approved personas. Approve it first.');
+  }
+  let language: 'en' | 'zh' = input.language === 'zh' ? 'zh' : 'en';
+  if (input.roundtableId) {
+    const rt = await prisma.roundtable.findFirst({ where: { id: input.roundtableId, projectId }, select: { status: true, cohortId: true, language: true } });
+    if (!rt) problems.push('That roundtable is not part of this project.');
+    else if (rt.status !== 'COMPLETED') problems.push('Wait for the roundtable to complete first.');
+    else if (rt.cohortId !== input.cohortId) problems.push('The roundtable was run on another set of personas.');
+    else language = rt.language === 'zh' ? 'zh' : 'en';
   }
   if (input.contextRunId) {
     const run = await prisma.run.findFirst({ where: { id: input.contextRunId, projectId }, select: { id: true } });
@@ -62,6 +75,8 @@ export async function requestDebate(user: SessionUser, projectId: string, input:
       projectId,
       cohortId: input.cohortId,
       contextRunId: input.contextRunId ?? null,
+      roundtableId: input.roundtableId ?? null,
+      language,
       topic,
       hypothesis,
       focusSegments,
@@ -90,8 +105,8 @@ export async function listDebates(user: SessionUser, projectId: string) {
   return prisma.debate.findMany({
     where: { projectId },
     orderBy: { createdAt: 'desc' },
-    take: 10,
-    select: { id: true, topic: true, status: true, phase: true, createdAt: true, isMock: true, cohortId: true, cohort: { select: { name: true } } },
+    take: 30,
+    select: { id: true, topic: true, hypothesis: true, status: true, phase: true, createdAt: true, isMock: true, cohortId: true, roundtableId: true, language: true, cohort: { select: { name: true } } },
   });
 }
 
@@ -127,7 +142,7 @@ export async function deleteDebate(user: SessionUser, projectId: string, debateI
 export async function rerunDebate(user: SessionUser, projectId: string, debateId: string): Promise<{ debateId: string }> {
   const d = await prisma.debate.findFirst({ where: { id: debateId, projectId } });
   if (!d) throw new DebateRequestRefused(['That debate is not part of this project.']);
-  return requestDebate(user, projectId, { cohortId: d.cohortId, topic: d.topic, hypothesis: d.hypothesis, focusSegments: d.focusSegments, rounds: d.rounds, contextRunId: d.contextRunId });
+  return requestDebate(user, projectId, { cohortId: d.cohortId, topic: d.topic, hypothesis: d.hypothesis, focusSegments: d.focusSegments, rounds: d.rounds, contextRunId: d.contextRunId, roundtableId: d.roundtableId, language: d.language === 'zh' ? 'zh' : 'en' });
 }
 
 // ── What is made from a completed debate ──────────────────────────────────────
@@ -154,6 +169,8 @@ export async function requestInsight(user: SessionUser, projectId: string, debat
   if (debate.status !== 'COMPLETED') problems.push('Wait for the debate to complete first.');
   const personaKeys = ((debate.agents ?? []) as { key: string; kind: string }[]).filter((a) => a.kind === 'persona').map((a) => a.key);
 
+  // A question to the whole panel is now a roundtable (0–100 scores); earlier panel questions stay readable.
+  if (input.kind === 'PANEL_QUESTION') problems.push('Ask the panel a new question as a roundtable on the Roundtable step instead.');
   const prompt = input.prompt?.trim() || null;
   let agentKeys: (string | null)[] = [null];
   if (input.kind === 'PANEL_QUESTION' || input.kind === 'INTERVIEW') {

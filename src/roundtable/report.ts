@@ -30,8 +30,10 @@ export async function loadReport(projectId: string) {
   ]);
   if (!project || !rt) return null;
 
+  // The roundtable's panel (the ticked, approved personas); an older roundtable shows the whole cast.
+  const panelIds = (rt.selection as { panel?: string[] } | null)?.panel;
   const personas = await prisma.persona.findMany({
-    where: { cohortId: rt.cohortId },
+    where: { cohortId: rt.cohortId, ...(panelIds ? { id: { in: panelIds } } : {}) },
     orderBy: { createdAt: 'asc' },
     include: { versions: { orderBy: { versionNo: 'desc' }, take: 1, select: { profile: true } } },
   });

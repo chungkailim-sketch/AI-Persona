@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { requireUser } from '@/auth/guard';
@@ -8,18 +8,15 @@ import { prisma } from '@/lib/prisma';
 import { availableMarkets, latestBrief, latestCast } from '@/roundtable/service';
 import { proposeParameters } from '@/roundtable/parameters';
 import type { CastProfile } from '@/roundtable/engine';
-import { getDebate, listDebates } from '@/debate/service';
 import { fmtDateTime } from '@/lib/time';
 import { MarketHeader, PersonaCard, TierHeader } from '@/ui/report/PersonaCard';
 import { WorkflowNav } from '../WorkflowNav';
 import { DecisionGuidance } from '../DecisionGuidance';
 import { RefreshWhileImporting } from '../data/RefreshWhileImporting';
-import { ApproveCastButton, BuildPersonasForm, RenamePersona } from './CastControls';
-import { DebateRecordActions } from './DebateRecordActions';
-import { DebateDetail, DebateForm } from './DebatePanel';
-import { toDebateView } from './debateView';
+import { BuildPersonasForm, RenamePersona } from './CastControls';
+import { PanelBar, PanelProvider, PanelTick } from './PanelPicker';
+import { onPanel, MIN_PANEL } from '@/roundtable/panel';
 import { projectModules } from '@/modules/project';
-import { suggestedSwarm } from '@/advice/briefImport';
 import { Collapsible } from '@/ui/Collapsible';
 
 export const metadata = { title: 'Personas · RF AI Persona Intelligence' };
@@ -27,12 +24,18 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Step 3 — personas built from every file uploaded in step 1, on the markets and parameters the user
- * chooses; each card opens the persona for an interview. The agent-swarm debate runs on them here.
+ * chooses; each card opens the persona for an interview. The ticked, approved personas are the panel
+ * the roundtable and the agent swarm debate both run on (step 4).
  * Cohort lists and population samples are in the Advanced persona tools.
  */
 export default async function PersonasStepPage(props: PageProps<'/projects/[projectId]/personas'>) {
   const { projectId } = await props.params;
   const search = await props.searchParams;
+  // The debate moved to the Roundtable step; older links to a debate here still land on it.
+  if (typeof search.debate === 'string' || typeof search.edit === 'string') {
+    const q = new URLSearchParams(Object.entries(search).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])));
+    redirect(`/projects/${projectId}/simulate?${q.toString()}#debate` as Route);
+  }
   const user = await requireUser(`/projects/${projectId}/personas`);
   const ctx = await authContextFor(user, projectId);
   if (!can(ctx, 'project.view', projectId)) notFound();
@@ -47,18 +50,15 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
     prisma.projectDataset.count({ where: { projectId, dataset: { deletedAt: null } } }),
   ]);
   const modules = await projectModules(projectId);
-  const [swarm, briefHypotheses] = await Promise.all([
-    suggestedSwarm(projectId),
-    brief ? prisma.hypothesis.findMany({ where: { briefId: brief.id }, select: { statement: true }, orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
-  ]);
   const canBuild = can(ctx, 'persona.create', projectId);
   const canApprove = can(ctx, 'persona.approve', projectId);
   const canEdit = can(ctx, 'persona.edit', projectId);
-  const canDebate = can(ctx, 'simulation.run', projectId);
   const building = cast?.buildStatus === 'QUEUED' || cast?.buildStatus === 'RUNNING';
-  const people = (cast?.personas ?? []).map((p) => ({ id: p.id, name: p.name, approval: p.versions[0]?.approval, profile: p.versions[0]?.profile as unknown as CastProfile | null }));
+  const people = (cast?.personas ?? []).map((p) => ({ id: p.id, name: p.name, approval: p.versions[0]?.approval, onPanel: onPanel(p.versions[0]), profile: p.versions[0]?.profile as unknown as CastProfile | null }));
   const named = people.filter((p) => p.profile?.identity).length;
-  const approved = people.length > 0 && people.every((p) => p.approval === 'APPROVED');
+  // The panel: the personas ticked and approved. The roundtable and the debate both run on it.
+  const panel = people.filter((p) => p.onPanel).map((p) => p.id);
+  const approved = panel.length >= MIN_PANEL;
   const nextStep = modules.has('roundtable') ? { href: 'simulate', label: 'Next: Roundtable →' } : { href: 'results', label: 'Next: Results →' };
   const castMarkets = [...new Set(people.map((p) => p.profile?.market).filter((m): m is string => Boolean(m)))];
   // Rows: one per parameter value (tier or segment), in the order the personas were built.
@@ -72,20 +72,11 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
   const chosenMarkets = params?.markets ?? brief?.markets ?? [];
   const chosenParameters = params?.groups ?? parameters.filter((p) => p.recommended && p.kind === 'income').map((p) => p.name);
 
-  // The swarm debate runs on the approved personas.
-  const debates = (await listDebates(user, projectId)).filter((d) => d.cohortId === cast?.id).slice(0, 5);
-  const requested = typeof search.debate === 'string' ? search.debate : debates[0]?.id;
-  // "Edit" on a recent debate opens the set-up form pre-filled with that debate, to change and run again.
-  const editRow = typeof search.edit === 'string' ? await getDebate(user, projectId, search.edit) : null;
-  const editing = editRow ? { topic: editRow.topic, hypothesis: editRow.hypothesis ?? '', focusSegments: editRow.focusSegments, rounds: editRow.rounds } : null;
-  const debateRow = requested ? await getDebate(user, projectId, requested) : null;
-  const debate = debateRow ? toDebateView(debateRow) : null;
-  const debateRunning = debate?.status === 'QUEUED' || debate?.status === 'RUNNING';
 
   return (
     <div className="flex flex-col gap-6">
       <WorkflowNav projectId={projectId} projectName={project.name} current="PERSONAS" />
-      <RefreshWhileImporting active={building || debateRunning} />
+      <RefreshWhileImporting active={building} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl">Personas</h1>
@@ -134,14 +125,12 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
       )}
 
       {cast && !building && people.length > 0 && (
+        <PanelProvider initial={panel.length ? panel : people.map((p) => p.id)} editable={canApprove}>
         <Collapsible title=<>{`${people.length} personas`}</>>
           <section aria-labelledby="personas-heading" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              {approved ? (
-                <span className="rounded-sm border border-ok/40 bg-ok-soft px-2 py-1 text-sm font-medium text-ok">Approved</span>
-              ) : canApprove ? (
-                <ApproveCastButton projectId={projectId} cohortId={cast.id} />
-              ) : null}
+              <p className="w-full max-w-prose text-xs text-ink-muted">Tick the personas to take into the next step and approve them. The roundtable and the agent swarm debate both run on this same group.</p>
+              <PanelBar projectId={projectId} cohortId={cast.id} total={people.length} saved={panel} />
               {cast.generationNote && <p className="w-full max-w-prose text-xs text-ink-subtle">{cast.generationNote}</p>}
             </div>
             <div className="overflow-x-auto">
@@ -169,7 +158,8 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
                                 <Link href={`/projects/${projectId}/personas/${p.id}` as Route} prefetch={false} className="block h-full rounded outline-offset-2 hover:bg-surface" aria-label={`Open ${p.name}`}>
                                   <PersonaCard name={p.name} profile={p.profile} compact footer={modules.has('interviews') ? <span className="text-xs font-semibold text-link">Open and interview →</span> : undefined} />
                                 </Link>
-                                {canEdit && !approved && <RenamePersona projectId={projectId} personaId={p.id} name={p.name} />}
+                                <PanelTick personaId={p.id} name={p.name} />
+                                {canEdit && p.approval !== 'APPROVED' && <RenamePersona projectId={projectId} personaId={p.id} name={p.name} />}
                               </div>
                             ) : (
                               <p className="rounded border border-dashed border-line p-3 text-xs text-ink-subtle">Not published for this market.</p>
@@ -185,58 +175,7 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
             <DecisionGuidance projectId={projectId} checkpoint="CAST" subjectId={cast.id} canAsk={can(ctx, 'project.edit', projectId)} />
           </section>
         </Collapsible>
-      )}
-
-      {modules.has('debate') && cast && !building && people.length > 0 && (
-        <Collapsible title=<>Agent swarm debate</>>
-          <section aria-labelledby="debate-heading" id="debate" className="scroll-mt-48 border-t border-line pt-6">
-            <p className="mt-1 max-w-prose text-xs text-ink-subtle">
-              Put a topic or hypothesis to these personas as a crew of agents, with a moderator, an evidence analyst, a devil&rsquo;s advocate and a judge. When it ends, the decision engine weighs the outcome and recommends what to do next.
-            </p>
-            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-              <div className="flex flex-col gap-4">
-                <div className="panel px-3.5 py-3">
-                  {!canDebate ? (
-                    <p className="text-sm text-ink-muted">Running a debate needs the simulation.run permission.</p>
-                  ) : !approved ? (
-                    <p className="text-sm text-ink-muted">Approve the personas first. The debate runs on approved personas only.</p>
-                  ) : (
-                    <DebateForm projectId={projectId} cohorts={[{ id: cast.id, name: cast.name, approved: people.length }]} runs={[]} hypotheses={briefHypotheses.map((h) => h.statement)} suggested={editing ?? swarm} editing={Boolean(editing)} returnTo="journey" key={editing ? `edit-${search.edit}` : 'new'} />
-                  )}
-                </div>
-                {approved && modules.has('decisions') && (
-                  <DecisionGuidance projectId={projectId} checkpoint="SWARM_SETUP" canAsk={can(ctx, 'project.edit', projectId)} title="Recommended swarm set-up" />
-                )}
-                {debates.length > 0 && (
-                  <nav aria-label="Recent debates" className="panel">
-                    <div className="panel-head"><h3 className="font-sans text-sm font-medium text-ink">Recent debates</h3></div>
-                    <ul className="flex flex-col divide-y divide-line">
-                      {debates.map((d) => (
-                        <li key={d.id}>
-                          <Link
-                            href={`/projects/${projectId}/personas?debate=${d.id}#debate` as Route}
-                            aria-current={d.id === debate?.id ? 'true' : undefined}
-                            className={`block px-3.5 py-2 hover:bg-bg ${d.id === debate?.id ? 'border-l-2 border-brand bg-brand-soft/40' : 'border-l-2 border-transparent'}`}
-                          >
-                            <span className="line-clamp-2 text-xs text-ink">{d.topic}</span>
-                            <span className="mt-0.5 block text-[10.5px] text-ink-subtle">{`${d.status.toLowerCase()} · ${fmtDateTime(d.createdAt)}${d.isMock ? ' · mock' : ''}`}</span>
-                          </Link>
-                          {canDebate && <DebateRecordActions projectId={projectId} debateId={d.id} status={d.status} base="personas" />}
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                )}
-              </div>
-              <div className="flex min-w-0 flex-col gap-4">
-                {debate?.status === 'COMPLETED' && (
-                  <DecisionGuidance projectId={projectId} checkpoint="DEBATE" subjectId={debate.id} canAsk={can(ctx, 'project.edit', projectId)} title="Decision on the debate outcome" />
-                )}
-                {debate ? <DebateDetail debate={debate} /> : <p className="border-t border-line px-4 py-3 text-sm text-ink-muted">No debate yet. Enter a topic and run one.</p>}
-              </div>
-            </div>
-          </section>
-        </Collapsible>
+        </PanelProvider>
       )}
 
       {approved && (

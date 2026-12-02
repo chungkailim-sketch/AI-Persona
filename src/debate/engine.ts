@@ -43,6 +43,10 @@ import {
   type DebateStance,
 } from './schemas';
 import { renderComparison, renderEvidenceItems } from './evidence';
+import { chooseDebatePanel } from './panel';
+import { requestContentTranslation } from '@/roundtable/contentLocale';
+import { debatePanelSize, onPanel } from '@/roundtable/panel';
+import { segmentLine, type CastProfile, type RoundtableEvidence } from '@/roundtable/engine';
 import { DebateRefused, gatherDebateEvidence, isMissingFile, MISSING_FILES, simulationContext, type GatheredEvidence } from './sources';
 
 export const DEBATE_PROMPT_VERSION = '2.0.0';
@@ -165,10 +169,12 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
       cohort: {
         include: {
           personas: {
+            orderBy: { createdAt: 'asc' },
             include: { versions: { orderBy: { versionNo: 'desc' }, take: 1, include: { attributes: true } } },
           },
         },
       },
+      roundtable: { include: { answers: true } },
     },
   });
   if (!debate) throw new Error(`Debate ${debateId} does not exist.`);
@@ -214,7 +220,31 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
   try {
     // ── Evidence and agents ───────────────────────────────────────────────────
     const motionText = [debate.topic, debate.hypothesis ?? ''].join(' ');
-    const evidence = await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments);
+    const lang: 'en' | 'zh' = debate.language === 'zh' ? 'zh' : 'en';
+    // A debate that continues a roundtable on the same hypothesis argues from that roundtable's
+    // evidence, and its persona agents open with the positions they gave there, alone.
+    const rt = debate.roundtable;
+    const rtEvidence = (rt?.evidence ?? null) as unknown as RoundtableEvidence | null;
+    const continues = Boolean(rt && rtEvidence && sameHypothesis(rt.hypothesis, debate.hypothesis));
+    const evidence: GatheredEvidence = continues
+      ? {
+          sources: rtEvidence!.sources,
+          manifestHashes: rtEvidence!.manifestHashes,
+          selected: {
+            items: rtEvidence!.items,
+            statementsConsidered: rtEvidence!.statementsConsidered,
+            statementsSelected: rtEvidence!.statements as GatheredEvidence['selected']['statementsSelected'],
+            segmentsAvailable: [],
+            focus: rtEvidence!.focus as GatheredEvidence['selected']['focus'],
+            comparison: rtEvidence!.comparison,
+            notes: rtEvidence!.notes,
+          },
+          focusMatched: [],
+        }
+      : await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments);
+    const seeded = new Map(
+      continues ? rt!.answers.filter((a) => a.ok && a.stance && a.argument).map((a) => [a.personaId, a] as const) : [],
+    );
     const simulation = await simulationContext(debate.projectId, debate.contextRunId);
     const validIds = new Set(evidence.selected.items.map((e) => e.id));
     let citations = 0;
@@ -226,10 +256,36 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
       return ok;
     };
 
-    const personas = pickPersonas(debate.cohort.personas, evidence.focusMatched);
-    if (personas.length < 2) {
+    // The panel (ticked, approved personas); the half most relevant to the hypothesis argues.
+    const eligible = debate.cohort.personas.filter((p) => onPanel(p.versions[0]));
+    if (eligible.length < 2) {
       return await fail(debateId, 'The debate needs at least two approved personas in the cohort.', debate.createdById, debate.projectId);
     }
+    const focus = [...evidence.focusMatched, ...debate.focusSegments].map((f) => f.toLowerCase());
+    const panel = await chooseDebatePanel({
+      debateId,
+      motion: debate.hypothesis ? `${debate.topic}\n\nHypothesis under test: ${debate.hypothesis}` : debate.topic,
+      personas: eligible.map((p) => {
+        const v = p.versions[0]!;
+        const profile = (v.profile ?? null) as unknown as CastProfile | null;
+        const id = profile?.identity;
+        return {
+          id: p.id,
+          name: p.name,
+          focus: focus.some((f) => `${p.name} ${v.segment ?? ''}`.toLowerCase().includes(f)),
+          weight: v.weight,
+          line: profile
+            ? `${profile.market} | ${segmentLine(profile)}${id ? ` | ${id.age}, ${id.occupation}, ${id.city}; ${id.lifeStage}; drivers ${id.decisionLogic.join(' > ')}` : ''}`
+            : `${v.segment ?? ''} | ${(v.summary ?? '').slice(0, 200)}`,
+        };
+      }),
+      language: lang,
+      seed: debate.seed,
+      budgetCapUsd: env().AI_RUN_BUDGET_USD,
+    });
+    const chosenIds = panel.ranked.filter((r) => r.chosen).map((r) => r.personaId);
+    const personas = chosenIds.map((id, i) => toAgent(eligible.find((p) => p.id === id)!, i));
+    await prisma.debate.update({ where: { id: debateId }, data: { selection: { ...panel, panel: eligible.length, continues } as unknown as object } });
     const specialists = specialistAgents();
     const [moderator, analyst, advocate, judge] = specialists as [DebateAgent, DebateAgent, DebateAgent, DebateAgent];
     const agents = [...specialists, ...personas];
@@ -298,7 +354,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
       }
       for (const w of research) validIds.add(w.id);
     }
-    const briefing = briefingText(debate.topic, debate.hypothesis, evidence, simulation, research);
+    const briefing = `${briefingText(debate.topic, debate.hypothesis, evidence, simulation, research)}\n\n## Language\n${lang === 'zh' ? 'Write every text value in Simplified Chinese. Evidence ids, agent keys and the stance words stay as given.' : 'Write every text value in English.'}`;
     const call = <T,>(o: {
       agent: DebateAgent;
       phase: DebatePhase;
@@ -351,6 +407,14 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
     await setPhase('OPENING');
     const opening = new Map<string, Position>();
     for (const p of personas) {
+      const given = p.personaId ? seeded.get(p.personaId) : undefined;
+      if (given) {
+        const ids = cite(given.evidenceIds);
+        const content = { stance: given.stance as DebateStance, confidence: given.confidence ?? 0.5, argument: given.argument!, keyPoints: [], evidenceIds: ids, fromRoundtable: true };
+        opening.set(p.key, { stance: content.stance, confidence: content.confidence, argument: content.argument, evidenceIds: ids });
+        await addTurn({ phase: 'OPENING', agent: p, stance: content.stance, confidence: content.confidence, content });
+        continue;
+      }
       const r = await call<DebateOpening>({
         agent: p,
         phase: 'OPENING',
@@ -650,6 +714,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
         } as unknown as object,
       },
     });
+    await requestContentTranslation({ kind: 'debate', id: debateId }, debate.language).catch(() => undefined);
     await recordAudit({
       action: 'debate.completed',
       targetType: 'debate',
@@ -718,18 +783,18 @@ type CohortPersona = {
     baseSize: number | null;
     coverageNote: string | null;
     enabled: boolean;
+    profile?: unknown;
     attributes: { label: string; value: string; origin: string; baseSize: number | null }[];
   }[];
 };
 
-const MAX_PERSONA_AGENTS = 8;
 
 /**
  * Persona agents for the crew: approved and enabled personas only, those matching a focus segment
  * first (so the segments the motion is about are always at the table), then by weight.
  */
 export function pickPersonas(personas: CohortPersona[], focus: string[]): DebateAgent[] {
-  const approved = personas.filter((p) => p.versions[0]?.approval === 'APPROVED' && p.versions[0]?.enabled !== false);
+  const approved = personas.filter((p) => onPanel(p.versions[0]));
   const f = focus.map((s) => s.toLowerCase());
   const matchesFocus = (p: CohortPersona) => {
     const text = `${p.name} ${p.versions[0]?.segment ?? ''}`.toLowerCase();
@@ -738,22 +803,31 @@ export function pickPersonas(personas: CohortPersona[], focus: string[]): Debate
   const ordered = [...approved].sort(
     (a, b) => Number(matchesFocus(b)) - Number(matchesFocus(a)) || (b.versions[0]!.weight - a.versions[0]!.weight) || a.name.localeCompare(b.name),
   );
-  return ordered.slice(0, MAX_PERSONA_AGENTS).map((p, i) => {
-    const v = p.versions[0]!;
-    const attrs = [...v.attributes].sort((a, b) => ORIGIN_RANK[a.origin]! - ORIGIN_RANK[b.origin]!).slice(0, 14);
-    return {
-      key: `P${i + 1}`,
-      name: p.name,
-      kind: 'persona' as const,
-      personaId: p.id,
-      segment: v.segment,
-      baseSize: v.baseSize,
-      role: `Consumer segment persona${v.segment ? `: ${v.segment}` : ''}`,
-      goal: 'Represent how this segment would reason about the motion, grounded in what the evidence shows about this segment — and say where it does not.',
-      backstory: [v.summary ?? `A persona summarising the "${p.name}" segment.`, v.coverageNote ? `Coverage: ${v.coverageNote}` : ''].filter(Boolean).join(' '),
-      attributes: attrs,
-    };
-  });
+  return ordered.slice(0, debatePanelSize(approved.length)).map(toAgent);
+}
+
+/** A persona as an agent of the crew, keyed P1, P2… in the order it was chosen. */
+export function toAgent(p: CohortPersona, i: number): DebateAgent {
+  const v = p.versions[0]!;
+  const attrs = [...v.attributes].sort((a, b) => ORIGIN_RANK[a.origin]! - ORIGIN_RANK[b.origin]!).slice(0, 14);
+  return {
+    key: `P${i + 1}`,
+    name: p.name,
+    kind: 'persona' as const,
+    personaId: p.id,
+    segment: v.segment,
+    baseSize: v.baseSize,
+    role: `Consumer segment persona${v.segment ? `: ${v.segment}` : ''}`,
+    goal: 'Represent how this segment would reason about the motion, grounded in what the evidence shows about this segment — and say where it does not.',
+    backstory: [v.summary ?? `A persona summarising the "${p.name}" segment.`, v.coverageNote ? `Coverage: ${v.coverageNote}` : ''].filter(Boolean).join(' '),
+    attributes: attrs,
+  };
+}
+
+/** The same hypothesis, ignoring case, spacing and punctuation at the ends. */
+export function sameHypothesis(a: string | null | undefined, b: string | null | undefined): boolean {
+  const n = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/\s+/g, ' ').replace(/^[\s"'“”.。]+|[\s"'“”.。]+$/g, '');
+  return n(a) !== '' && n(a) === n(b);
 }
 
 const ORIGIN_RANK: Record<string, number> = { OBSERVED: 0, DERIVED: 1, USER_ENTERED: 2, INFERRED: 3, SIMULATED: 4 };

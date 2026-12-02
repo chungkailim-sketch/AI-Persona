@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { LANG_EVENT, translate, untranslate, type Lang } from './translate';
+import { LANG_EVENT, hasEnglish, toEnglish, translate, untranslate, type Lang } from './translate';
 
 /**
  * Applies the chosen interface language to the page, and keeps applying it as React updates it.
@@ -61,11 +61,7 @@ export function LanguageRuntime({ initial }: { initial: Lang }) {
       // Our own write coming back through the observer.
       if (rec && value === rec.set) return;
       const orig = value;
-      if (lang === 'en') {
-        if (rec) textOrig.delete(node);
-        return;
-      }
-      const t = translate(orig);
+      const t = lang === 'en' ? toEnglish(orig) : translate(orig);
       if (t === null) {
         textOrig.delete(node);
         return;
@@ -148,9 +144,12 @@ export function LanguageRuntime({ initial }: { initial: Lang }) {
       lang = next;
       document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
       document.documentElement.dataset.lang = next;
+      // Back to the originals first, so a switch never translates a translation.
+      restore();
       if (next === 'en') {
-        restore();
         document.body.querySelectorAll<Field>(FIELD).forEach(doField);
+        // Content written in Chinese that has a stored English translation.
+        if (hasEnglish()) walk(document.body);
       } else {
         walk(document.body);
         doTitle();
@@ -159,7 +158,7 @@ export function LanguageRuntime({ initial }: { initial: Lang }) {
     };
 
     const observer = new MutationObserver((records) => {
-      if (lang === 'en') return;
+      if (lang === 'en' && !hasEnglish()) return;
       for (const r of records) {
         if (r.type === 'characterData') doText(r.target as Text);
         else if (r.type === 'attributes') doAttrs(r.target as Element);

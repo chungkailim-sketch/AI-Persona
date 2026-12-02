@@ -14,6 +14,8 @@ import { assessUsability } from '@/ingest/pipeline';
 import { approveCohort } from '@/server/personas';
 import { PILLARS, type Pillar } from './marketIndex';
 import type { Lang } from './engine';
+import { MIN_PANEL, onPanel } from './panel';
+import { requestContentTranslation } from './contentLocale';
 
 export const DEFAULT_QUESTION: Record<Lang, string> = {
   en: 'In the next one year, which categories would you be willing to try a Chinese brand in?',
@@ -165,6 +167,46 @@ export async function approveCast(user: SessionUser, projectId: string, cohortId
   await approveCohort(user, projectId, cohortId);
 }
 
+/**
+ * Save which personas go into the roundtable and the debate. Ticked personas are approved (if they
+ * were not already) and switched on; approved personas left unticked are switched off — never
+ * un-approved, since an approved version is what earlier runs say they simulated. Unticked personas
+ * that were never approved stay candidates.
+ */
+export async function saveCastSelection(user: SessionUser, projectId: string, cohortId: string, personaIds: string[]): Promise<{ selected: number }> {
+  await requirePermission(user, projectId, 'persona.approve');
+  const cohort = await prisma.cohort.findFirst({
+    where: { id: cohortId, projectId, kind: 'cast' },
+    include: { personas: { include: { versions: { orderBy: { versionNo: 'desc' }, take: 1 } } } },
+  });
+  if (!cohort) throw new JourneyRefused(['That cast is not part of this project.']);
+  if (cohort.buildStatus !== 'COMPLETED') throw new JourneyRefused(['Wait for the cast to finish building.']);
+  const ticked = new Set(personaIds);
+  const versions = cohort.personas.flatMap((p) => (p.versions[0] ? [{ ...p.versions[0], personaId: p.id }] : []));
+  const chosen = versions.filter((v) => ticked.has(v.personaId));
+  if (chosen.length < MIN_PANEL) throw new JourneyRefused([`Tick at least ${MIN_PANEL} personas.`]);
+  const off = versions.filter((v) => !ticked.has(v.personaId) && v.approval === 'APPROVED');
+  await prisma.$transaction([
+    prisma.personaVersion.updateMany({ where: { id: { in: chosen.map((v) => v.id) } }, data: { approval: 'APPROVED', enabled: true } }),
+    prisma.personaVersion.updateMany({ where: { id: { in: off.map((v) => v.id) } }, data: { enabled: false } }),
+  ]);
+  await recordAudit({
+    action: 'persona.cast.selected',
+    targetType: 'cohort',
+    targetId: cohortId,
+    projectId,
+    actorUserId: user.userId,
+    actorEmail: user.email,
+    reason: `${chosen.length} of ${versions.length} persona(s) selected for the roundtable and debate`,
+  });
+  return { selected: chosen.length };
+}
+
+/** The personas of a cast on the panel (approved and ticked). */
+export function panelOf<P extends { versions: { approval: string; enabled: boolean }[] }>(personas: P[]): P[] {
+  return personas.filter((p) => onPanel(p.versions[0]));
+}
+
 /** Rename a cast persona — the illustrative name is the team's to choose. */
 export async function renameCastPersona(user: SessionUser, projectId: string, personaId: string, name: string): Promise<void> {
   await requirePermission(user, projectId, 'persona.edit');
@@ -194,7 +236,8 @@ export async function roundtableHistory(projectId: string) {
   return prisma.roundtable.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { answers: true } });
 }
 
-export async function requestRoundtable(user: SessionUser, projectId: string, lang: Lang, mode: 'auto' | 'all' = 'auto'): Promise<{ roundtableId: string }> {
+export async function requestRoundtable(user: SessionUser, projectId: string, lang: Lang, mode: 'auto' | 'all' = 'auto', hypothesisInput: string | null = null): Promise<{ roundtableId: string }> {
+  const hypothesis = hypothesisInput?.trim() || null;
   await requirePermission(user, projectId, 'simulation.run');
   const saved = await latestBrief(projectId);
   // The Brief form pre-fills the default categories; a brief saved without any (an older or Advanced
@@ -203,9 +246,10 @@ export async function requestRoundtable(user: SessionUser, projectId: string, la
   const problems = studyBriefMissing(brief);
   const cast = await latestCast(projectId);
   if (!cast || cast.buildStatus !== 'COMPLETED') problems.push('Build the cast first.');
-  else if (cast.personas.length === 0 || cast.personas.some((p) => p.versions[0]?.approval !== 'APPROVED')) problems.push('Approve the cast first.');
+  else if (panelOf(cast.personas).length < MIN_PANEL) problems.push(`Tick and approve at least ${MIN_PANEL} personas first.`);
   const running = await prisma.roundtable.findFirst({ where: { projectId, status: { in: ['QUEUED', 'RUNNING'] } }, select: { id: true } });
   if (running) problems.push('A roundtable is already running. Wait for it to finish.');
+  if (hypothesis && hypothesis.length > 1000) problems.push('Keep the hypothesis under 1,000 characters.');
   if (problems.length) throw new JourneyRefused(problems);
 
   const rt = await prisma.roundtable.create({
@@ -215,17 +259,18 @@ export async function requestRoundtable(user: SessionUser, projectId: string, la
       question: brief!.researchQuestion!,
       categories: brief!.categories,
       context: brief!.businessContext,
+      hypothesis,
       language: lang,
       seed: randomInt(1, 2_000_000_000),
-      total: cast!.personas.length,
-      selection: { mode } as object,
+      total: panelOf(cast!.personas).length,
+      selection: { mode, panel: panelOf(cast!.personas).map((p) => p.id) } as object,
       createdById: user.userId,
     },
   });
   // A brief that a roundtable has used is kept as it was; a later edit becomes a new version.
   await prisma.brief.update({ where: { id: brief!.id }, data: { status: 'LOCKED' } });
   await enqueue({ kind: 'roundtable', input: { roundtableId: rt.id }, idempotencyKey: `roundtable:${rt.id}`, maxAttempts: 2 });
-  await recordAudit({ action: 'roundtable.requested', targetType: 'roundtable', targetId: rt.id, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `Roundtable with ${cast!.personas.length} persona(s)` });
+  await recordAudit({ action: 'roundtable.requested', targetType: 'roundtable', targetId: rt.id, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `Roundtable with ${panelOf(cast!.personas).length} persona(s)` });
   return { roundtableId: rt.id };
 }
 
@@ -258,4 +303,17 @@ export async function saveMarketInputs(
       }),
   );
   await recordAudit({ action: 'market_inputs.saved', targetType: 'project', targetId: projectId, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `${rows.length} market(s)` });
+}
+
+// ── The other language ────────────────────────────────────────────────────────
+
+/** Queue the translation of a roundtable or debate into its other language (again, after a failure). */
+export async function requestTranslation(user: SessionUser, projectId: string, kind: 'roundtable' | 'debate', id: string): Promise<void> {
+  await requirePermission(user, projectId, 'simulation.run');
+  const row = kind === 'roundtable'
+    ? await prisma.roundtable.findFirst({ where: { id, projectId }, select: { status: true, language: true } })
+    : await prisma.debate.findFirst({ where: { id, projectId }, select: { status: true, language: true } });
+  if (!row) throw new JourneyRefused([`That ${kind} is not part of this project.`]);
+  if (row.status !== 'COMPLETED') throw new JourneyRefused([`Wait for the ${kind} to complete first.`]);
+  await requestContentTranslation({ kind, id }, row.language);
 }

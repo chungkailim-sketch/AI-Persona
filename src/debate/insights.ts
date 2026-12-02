@@ -22,6 +22,8 @@ import { wrapUntrusted } from '@/model/context';
 import type { DebateAgent } from './crew';
 import { renderEvidenceItems, type EvidenceItem } from './evidence';
 import { gatherDebateEvidence } from './sources';
+import { band } from '@/roundtable/marketIndex';
+import { requestContentTranslation } from '@/roundtable/contentLocale';
 import { describeFailure } from './engine';
 import { assessUsability } from '@/ingest/pipeline';
 import { buildEvidenceContext } from '@/model/context';
@@ -163,13 +165,17 @@ function personaSystem(agent: PanelPersona, l: Loaded, extraEvidence: EvidenceIt
     '   your segment attributes and mark it "inferred from" with the ids. Never reply that the evidence is',
     '   insufficient or that you cannot judge.',
     '3. Stay consistent with what you said in the focus group unless you give a reason to differ.',
-    '4. Reply with a single JSON object in the shape you are given. No prose outside it.',
+    `4. ${langRule(l.debate.language)}`,
+    '5. Reply with a single JSON object in the shape you are given. No prose outside it.',
   ]
     .filter((x) => x !== '')
     .join('\n');
 }
 
-function strategistSystem(): string {
+const langRule = (lang: string | null | undefined) =>
+  lang === 'zh' ? 'Write every text value in Simplified Chinese; evidence ids stay as given.' : 'Write every text value in English.';
+
+function strategistSystem(lang?: string | null): string {
   return [
     'You are a senior public relations and communications strategist preparing a market-entry communications strategy',
     'for a brand entering new markets. You are working from a simulated consumer focus group (an agent-swarm debate',
@@ -180,7 +186,8 @@ function strategistSystem(): string {
     '2. The panel is simulated. Treat its agreement as a hypothesis to test in market, not as proof, and say so in',
     '   the limitations.',
     '3. Be specific and practical: name markets, segments, channels, messages and phases. Avoid generic advice.',
-    '4. Reply with a single JSON object in the shape you are given. No prose outside it.',
+    `4. ${langRule(lang)}`,
+    '5. Reply with a single JSON object in the shape you are given. No prose outside it.',
   ].join('\n');
 }
 
@@ -228,6 +235,47 @@ export function tallyCategories(
       byMarket: [...perMarket.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([market, n]) => ({ market, willing: m.get(market) ?? 0, answered: n })),
     }))
     .sort((a, b) => b.willingShare - a.willingShare || b.counts.very_likely - a.counts.very_likely || a.category.localeCompare(b.category));
+}
+
+/** One category in the roundtable, counted in the 0–100 bands: willing ≥ 60, depends 40–59, unlikely < 40. */
+export interface BandTally {
+  category: string;
+  counts: Record<'willing' | 'depends' | 'unlikely', number>;
+  rated: number;
+  /** Share of answering personas whose score for the category is willing (≥ 60). */
+  willingShare: number;
+  mean: number;
+  byMarket: { market: string; willing: number; answered: number }[];
+}
+
+/** The roundtable's category scores counted in bands, per category and per market — computed in code. */
+export function bandTally(categories: string[], answers: { market: string; ok: boolean; scores: { category: string; score: number }[] }[]): BandTally[] {
+  const answered = answers.filter((a) => a.ok);
+  const markets = [...new Set(answered.map((a) => a.market))].sort((a, b) => a.localeCompare(b));
+  return categories
+    .map((category) => {
+      const counts = { willing: 0, depends: 0, unlikely: 0 };
+      const m = new Map<string, number>();
+      const xs: number[] = [];
+      for (const a of answered) {
+        const sc = a.scores.find((x) => x.category === category);
+        if (!sc) continue;
+        xs.push(sc.score);
+        const b = band(sc.score);
+        counts[b] += 1;
+        if (b === 'willing') m.set(a.market, (m.get(a.market) ?? 0) + 1);
+      }
+      return {
+        category,
+        counts,
+        rated: xs.length,
+        willingShare: answered.length ? counts.willing / answered.length : 0,
+        mean: xs.length ? Math.round((xs.reduce((t, x) => t + x, 0) / xs.length) * 10) / 10 : 0,
+        byMarket: markets.map((market) => ({ market, willing: m.get(market) ?? 0, answered: answered.filter((a) => a.market === market).length })),
+      };
+    })
+    .filter((t) => t.rated > 0)
+    .sort((a, b) => b.willingShare - a.willingShare || b.mean - a.mean || a.category.localeCompare(b.category));
 }
 
 const MAX_DATA_PANEL = 40;
@@ -377,22 +425,34 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
         tally: tallyCategories(answers),
       };
     } else if (artifact.kind === 'COMMS_REPORT') {
-      const panel = await prisma.debateArtifact.findFirst({
-        where: { debateId: l.debate.id, kind: 'PANEL_QUESTION', status: 'COMPLETED' },
-        orderBy: { createdAt: 'desc' },
-      });
-      const panelText = panel
-        ? (() => {
-            const c = panel.content as unknown as { question: string; tally: CategoryTally[] };
-            return [
-              `Question put to the panel: ${c.question}`,
-              ...c.tally.slice(0, 12).map(
-                (t) =>
-                  `- ${t.category}: ${Math.round(t.willingShare * 100)}% of personas willing (very likely ${t.counts.very_likely}, likely ${t.counts.likely}, unlikely ${t.counts.unlikely}, would not ${t.counts.would_not}); by market ${t.byMarket.map((m) => `${m.market} ${m.willing}/${m.answered}`).join(', ')}`,
-              ),
-            ].join('\n');
-          })()
-        : 'No panel question has been asked of this debate.';
+      // The panel's category tally: from the roundtable the debate continues (0–100 scores in
+      // bands), or — for a debate run on its own before the two were merged — its last panel question.
+      const rt = l.debate.roundtableId
+        ? await prisma.roundtable.findUnique({ where: { id: l.debate.roundtableId }, include: { answers: true } })
+        : null;
+      const panel = rt
+        ? null
+        : await prisma.debateArtifact.findFirst({ where: { debateId: l.debate.id, kind: 'PANEL_QUESTION', status: 'COMPLETED' }, orderBy: { createdAt: 'desc' } });
+      const panelText = rt
+        ? [
+            `Question put to the roundtable: ${rt.question}`,
+            'Openness by category, 0–100 scores counted in bands (willing ≥ 60, depends 40–59, unlikely < 40):',
+            ...bandTally(rt.categories, rt.answers.map((a) => ({ market: a.market, ok: a.ok, scores: (a.scores ?? []) as unknown as { category: string; score: number }[] })))
+              .slice(0, 12)
+              .map((t) => `- ${t.category}: mean ${Math.round(t.mean)}; ${Math.round(t.willingShare * 100)}% of personas willing (willing ${t.counts.willing}, depends ${t.counts.depends}, unlikely ${t.counts.unlikely}); by market ${t.byMarket.map((m) => `${m.market} ${m.willing}/${m.answered}`).join(', ')}`),
+          ].join('\n')
+        : panel
+          ? (() => {
+              const c = panel.content as unknown as { question: string; tally: CategoryTally[] };
+              return [
+                `Question put to the panel: ${c.question}`,
+                ...c.tally.slice(0, 12).map(
+                  (t) =>
+                    `- ${t.category}: ${Math.round(t.willingShare * 100)}% of personas willing (very likely ${t.counts.very_likely}, likely ${t.counts.likely}, unlikely ${t.counts.unlikely}, would not ${t.counts.would_not}); by market ${t.byMarket.map((m) => `${m.market} ${m.willing}/${m.answered}`).join(', ')}`,
+                ),
+              ].join('\n');
+            })()
+          : 'No roundtable or panel question is linked to this debate.';
       const positions = l.personas
         .map((p) => {
           const closing = [...l.debate.turns].reverse().find((t) => t.agentKey === p.key && t.phase === 'CLOSING' && t.ok);
@@ -414,7 +474,7 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
         debateId: l.debate.id,
         stage: 'INSIGHT_COMMS_REPORT',
         personaKey: 'strategist',
-        system: strategistSystem(),
+        system: strategistSystem(l.debate.language),
         messages: [
           {
             role: 'user',
@@ -460,7 +520,7 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
       content = {
         ...r.value,
         audienceInsights: r.value.audienceInsights.map((a) => ({ ...a, evidenceIds: cite(a.evidenceIds) })),
-        basedOn: { panelQuestionId: panel?.id ?? null, personas: l.personas.length },
+        basedOn: { panelQuestionId: panel?.id ?? null, roundtableId: rt?.id ?? null, personas: l.personas.length },
       };
     } else if (artifact.kind === 'SELF_INTRO' || artifact.kind === 'INTERVIEW') {
       const p = l.personas.find((x) => x.key === artifact.agentKey);
@@ -543,6 +603,7 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
       where: { id: artifactId },
       data: { status: 'COMPLETED', content: content as object, evidence: (evidence ?? undefined) as object | undefined, spendUsd: spend, completedAt: new Date() },
     });
+    await requestContentTranslation({ kind: 'debate', id: artifact.debateId }, l.debate.language).catch(() => undefined);
     return { artifactId, status: 'COMPLETED' };
   } catch (e) {
     const reason = e instanceof InsightFailed ? e.message : describeFailure(e).replace('The debate stopped', 'This stopped');

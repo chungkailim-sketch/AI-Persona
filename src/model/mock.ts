@@ -81,7 +81,13 @@ function body(schemaName: string, rng: () => number, personaKey: string, request
           holdsBack: ['[MOCK] Placeholder barrier.'],
           commsAdvice: ['[MOCK] Placeholder advice.'],
         },
+        evidenceIds: ['E1'],
+        // Asked for only when the roundtable has a hypothesis; the schema ignores it otherwise.
+        hypothesis: { stance: pick(rng, ['support', 'oppose', 'undecided']), confidence: round(0.4 + rng() * 0.5), argument: `[MOCK] Placeholder position from ${personaKey}.`, evidenceIds: ['E1'] },
       };
+
+    case 'debate_panel':
+      return { ranking: listed(request, 'REFS').map((ref) => ({ ref, reason: '[MOCK] Placeholder relevance reason.' })) };
 
     case 'persona_reply':
       return {
@@ -148,6 +154,7 @@ function body(schemaName: string, rng: () => number, personaKey: string, request
         personaLinks: ['[MOCK] Placeholder persona link.'],
       };
 
+    case 'content_translation':
     case 'report_translation': {
       const text = (request?.messages ?? []).map((m) => m.content).join('\n');
       const items = [...text.matchAll(/^(T\d+): (.*)$/gm)].map((m) => {
