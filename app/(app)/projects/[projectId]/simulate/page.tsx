@@ -17,17 +17,32 @@ import { DecisionGuidance } from '../DecisionGuidance';
 import { RefreshWhileImporting } from '../data/RefreshWhileImporting';
 import type { Selection } from '@/roundtable/selection';
 import { StartRoundtableButton } from './RoundtableControls';
+import { TranslationNote } from './TranslationNote';
+import { onPanel } from '@/roundtable/panel';
+import { translationsFor } from '@/roundtable/contentLocale';
+import { getDebate, listDebates } from '@/debate/service';
+import { suggestedSwarm } from '@/advice/briefImport';
+import { DebateDetail, DebateForm } from '../personas/DebatePanel';
+import { DebateRecordActions } from '../personas/DebateRecordActions';
+import { toDebateView } from '../personas/debateView';
 import { projectModules } from '@/modules/project';
 import { Collapsible } from '@/ui/Collapsible';
 
-export const metadata = { title: 'Roundtable · RF AI Persona Intelligence' };
+export const metadata = { title: 'Roundtable & debate · RF AI Persona Intelligence' };
 export const dynamic = 'force-dynamic';
 
 const BAND_CLS = { willing: 'border-ok/40 bg-ok-soft text-ok', depends: 'border-warn/40 bg-warn-soft text-warn', unlikely: 'border-line bg-pending-soft text-pending' } as const;
+const STANCE_CLS: Record<string, string> = { support: 'border-ok/40 bg-ok-soft text-ok', oppose: 'border-danger/40 bg-danger-soft text-danger', undecided: 'border-line bg-pending-soft text-pending' };
+const STANCE_LABEL: Record<string, string> = { support: 'Supports', oppose: 'Opposes', undecided: 'Undecided' };
 
-/** Step 4 — every persona of the approved cast answers the question alone. Hypothesis runs are in Advanced. */
+/**
+ * Step 4 — the roundtable and the agent swarm debate, on one panel (the ticked, approved personas).
+ * Every persona answers the question alone, scores each category 0–100 and takes a stance on the
+ * hypothesis; a hypothesis test then continues as a debate among the most relevant half of the panel.
+ */
 export default async function RoundtableStepPage(props: PageProps<'/projects/[projectId]/simulate'>) {
   const { projectId } = await props.params;
+  const search = await props.searchParams;
   const user = await requireUser(`/projects/${projectId}/simulate`);
   const ctx = await authContextFor(user, projectId);
   if (!can(ctx, 'project.view', projectId)) notFound();
@@ -39,7 +54,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const earlier = history.slice(1);
   const canRun = can(ctx, 'simulation.run', projectId) && (await projectModules(projectId)).has('roundtable');
   const roundtableOn = (await projectModules(projectId)).has('roundtable');
-  const castReady = Boolean(cast && cast.buildStatus === 'COMPLETED' && cast.personas.length > 0 && cast.personas.every((p) => p.versions[0]?.approval === 'APPROVED'));
+  const panelSize = (cast?.personas ?? []).filter((p) => onPanel(p.versions[0])).length;
+  const castReady = Boolean(cast && cast.buildStatus === 'COMPLETED' && panelSize >= 2);
   const running = rt?.status === 'QUEUED' || rt?.status === 'RUNNING';
   const personas = new Map((cast?.personas ?? []).map((p) => [p.id, { name: p.name, profile: p.versions[0]?.profile as unknown as CastProfile | null }]));
   // Answers may belong to an earlier cast; read their names from the personas themselves.
@@ -51,14 +67,41 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const selection = sel?.activated ? sel : null;
   const stale = rt && cast && rt.cohortId !== cast.id;
 
+  // ── Hypothesis tests: debates on the roundtable's panel, and earlier debates run on their own ──
+  const debateOn = (await projectModules(projectId)).has('debate');
+  const canDebate = can(ctx, 'simulation.run', projectId);
+  const allDebates = debateOn ? await listDebates(user, projectId) : [];
+  const completedRt = history.find((r) => r.status === 'COMPLETED') ?? null;
+  const onThis = allDebates.filter((d) => completedRt && d.roundtableId === completedRt.id);
+  const otherDebates = allDebates.filter((d) => !onThis.includes(d));
+  const testsPer = new Map<string, number>();
+  for (const d of allDebates) if (d.roundtableId) testsPer.set(d.roundtableId, (testsPer.get(d.roundtableId) ?? 0) + 1);
+  const requested = typeof search.debate === 'string' ? search.debate : onThis[0]?.id;
+  const editRow = typeof search.edit === 'string' ? await getDebate(user, projectId, search.edit) : null;
+  const editing = editRow ? { topic: editRow.topic, hypothesis: editRow.hypothesis ?? '', focusSegments: editRow.focusSegments, rounds: editRow.rounds } : null;
+  const debateRow = requested ? await getDebate(user, projectId, requested) : null;
+  const debate = debateRow ? toDebateView(debateRow) : null;
+  const debateRunning = debate?.status === 'QUEUED' || debate?.status === 'RUNNING';
+  const [swarm, briefHypotheses] = await Promise.all([
+    suggestedSwarm(projectId),
+    brief ? prisma.hypothesis.findMany({ where: { briefId: brief.id }, select: { statement: true }, orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
+  ]);
+  const hypothesisOptions = [...new Set([swarm?.hypothesis, ...briefHypotheses.map((h) => h.statement)].filter((h): h is string => Boolean(h && h.trim())))];
+  const testSetup = editing ?? (completedRt ? { topic: completedRt.question, hypothesis: completedRt.hypothesis ?? hypothesisOptions[0] ?? '', focusSegments: swarm?.focusSegments ?? [], rounds: swarm?.rounds ?? 2 } : null);
+
+  // ── Both languages: stored translations of the roundtable and the debate shown ──
+  const rtLang = rt?.status === 'COMPLETED' ? await translationsFor({ kind: 'roundtable', id: rt.id }, rt.language) : null;
+  const debateLang = debateRow?.status === 'COMPLETED' ? await translationsFor({ kind: 'debate', id: debateRow.id }, debateRow.language) : null;
+
   return (
     <div className="flex flex-col gap-6">
       <WorkflowNav projectId={projectId} projectName={project.name} current="SIMULATION" />
-      <RefreshWhileImporting active={running} />
+      <RefreshWhileImporting active={running || debateRunning || Boolean(rtLang?.pending) || Boolean(debateLang?.pending)} />
+      {rtLang && rt && <TranslationNote projectId={projectId} kind="roundtable" id={rt.id} {...rtLang} canRun={canRun} />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Roundtable</h1>
-          <p className="mt-1 max-w-prose text-sm text-ink-muted">Every persona answers the question alone and scores each category from 0 to 100.</p>
+          <h1 className="text-2xl">Roundtable &amp; debate</h1>
+          <p className="mt-1 max-w-prose text-sm text-ink-muted">Every approved persona answers the question alone, scores each category from 0 to 100 and takes a position on the hypothesis. Then test the hypothesis as a debate among the half of the panel most relevant to it.</p>
         </div>
         <Link href={`/projects/${projectId}/advanced/simulate` as Route} className="text-sm text-link underline-offset-2 hover:underline">
           Advanced simulation tools →
@@ -78,18 +121,19 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
             <li key={c} className="rounded-sm border border-line bg-bg px-2 py-0.5 text-xs text-ink-muted">{c}</li>
           ))}
         </ul>
+        {rt?.hypothesis && <p className="mt-3 text-sm text-ink-muted"><span className="font-semibold text-ink">Hypothesis: </span>{rt.hypothesis}</p>}
         {!running ? (
           <div className="mt-5 flex flex-col gap-2">
             {!castReady ? (
               <p className="text-sm text-ink-muted">
-                Approve the personas first. <Link href={`/projects/${projectId}/personas` as Route} className="text-link underline">Go to the personas</Link>
+                Tick and approve at least two personas first. <Link href={`/projects/${projectId}/personas` as Route} className="text-link underline">Go to the personas</Link>
               </p>
             ) : (
               <>
-                <p className="text-sm text-ink">{`Up to ${cast!.personas.length} personas will answer, then a strategist writes the takeaways.`}</p>
+                <p className="text-sm text-ink">{`Up to ${panelSize} approved personas will answer, then a strategist writes the takeaways.`}</p>
                 {rt && <p className="text-xs text-ink-subtle">A new roundtable uses the question and categories saved in the Brief. Earlier roundtables are kept below.</p>}
                 {isMock && <p className="text-xs text-warn">The mock model provider is configured: answers will be placeholders.</p>}
-                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
+                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={rt?.hypothesis ?? hypothesisOptions[0] ?? ''} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
               </>
             )}
           </div>
@@ -146,12 +190,26 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                         {p?.name ?? 'Persona'} <span className="font-normal text-ink-subtle">· {a.market} · {p?.profile?.tierLabel ?? ''}</span>
                       </p>
                       {a.ok ? <p className="text-sm text-ink-muted">“{a.quote}”</p> : <p className="text-sm text-warn">No usable answer.</p>}
+                      {a.stance && a.argument && (
+                        <p className="mt-1 text-xs text-ink-subtle">
+                          <span className={`mr-1.5 rounded-sm border px-1.5 py-px font-medium ${STANCE_CLS[a.stance] ?? ''}`}>{STANCE_LABEL[a.stance] ?? a.stance}</span>
+                          {a.argument}
+                        </p>
+                      )}
                     </div>
                     {a.ok && <span className={`h-fit shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${BAND_CLS[b]}`}>{`${Math.round(a.overall ?? 0)} · ${BAND_LABEL[b]}`}</span>}
                   </li>
                 );
               })}
             </ul>
+            {rt.hypothesis && rt.status === 'COMPLETED' && (
+              <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                <span>Positions on the hypothesis, given alone:</span>
+                {(['support', 'oppose', 'undecided'] as const).map((k) => (
+                  <span key={k} className={`rounded-sm border px-1.5 py-px font-medium ${STANCE_CLS[k]}`}>{STANCE_LABEL[k]} {rt.answers.filter((a) => a.stance === k).length}</span>
+                ))}
+              </p>
+            )}
           </div>
         </section>
         </Collapsible>
@@ -175,6 +233,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                       {' · '}
                       {`${r.answers.length} of ${r.total} answered`}
                       {avg !== null && <>{' · '}{`Average openness ${avg}`}</>}
+                      {testsPer.get(r.id) ? <>{' · '}{`${testsPer.get(r.id)} hypothesis test(s)`}</> : null}
                     </span>
                     <span className="text-sm font-semibold text-ink">{r.question}</span>
                     {summary?.consensus && <span className="text-sm text-ink-muted">{summary.consensus}</span>}
@@ -220,6 +279,68 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
         </Collapsible>
       )}
 
+
+      {debateOn && (castReady || allDebates.length > 0) && (
+        <Collapsible title=<>Test a hypothesis — agent swarm debate</> open={Boolean(search.debate || search.edit) || debateRunning}>
+          <section aria-labelledby="debate-heading" id="debate" className="scroll-mt-48">
+            <p className="max-w-prose text-xs text-ink-subtle">
+              The half of the panel most relevant to the hypothesis argues it as a crew of agents, with a moderator, an evidence analyst, a devil&rsquo;s advocate and a judge. On the roundtable&rsquo;s own hypothesis, each persona opens with the position it gave in the roundtable, alone, and argues from the same evidence. Test as many hypotheses on the panel as you need.
+            </p>
+            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+              <div className="flex flex-col gap-4">
+                <div className="panel px-3.5 py-3">
+                  {!canDebate ? (
+                    <p className="text-sm text-ink-muted">Running a debate needs the simulation.run permission.</p>
+                  ) : !completedRt || !castReady || completedRt.cohortId !== cast?.id ? (
+                    <p className="text-sm text-ink-muted">Run a roundtable on the current personas first. Hypotheses are then tested on its panel.</p>
+                  ) : (
+                    <DebateForm
+                      projectId={projectId}
+                      cohorts={[{ id: cast!.id, name: cast!.name, approved: panelSize }]}
+                      runs={[]}
+                      hypotheses={hypothesisOptions}
+                      suggested={testSetup}
+                      editing={Boolean(editing)}
+                      returnTo="journey"
+                      roundtableId={completedRt.id}
+                      key={editing ? `edit-${search.edit}` : `new-${completedRt.id}`}
+                    />
+                  )}
+                </div>
+                {([['Hypothesis tests on this roundtable', onThis], ['Earlier debates', otherDebates]] as const).map(([title, rows]) =>
+                  rows.length === 0 ? null : (
+                    <nav key={title} aria-label={title} className="panel">
+                      <div className="panel-head"><h3 className="font-sans text-sm font-medium text-ink">{title}</h3></div>
+                      <ul className="flex flex-col divide-y divide-line">
+                        {rows.map((d) => (
+                          <li key={d.id}>
+                            <Link
+                              href={`/projects/${projectId}/simulate?debate=${d.id}#debate` as Route}
+                              aria-current={d.id === debate?.id ? 'true' : undefined}
+                              className={`block px-3.5 py-2 hover:bg-bg ${d.id === debate?.id ? 'border-l-2 border-brand bg-brand-soft/40' : 'border-l-2 border-transparent'}`}
+                            >
+                              <span className="line-clamp-2 text-xs text-ink">{d.hypothesis || d.topic}</span>
+                              <span className="mt-0.5 block text-[10.5px] text-ink-subtle">{`${d.status.toLowerCase()} · ${fmtDateTime(d.createdAt)}${d.isMock ? ' · mock' : ''}${d.roundtableId ? '' : ' · run on its own'}`}</span>
+                            </Link>
+                            {canDebate && <DebateRecordActions projectId={projectId} debateId={d.id} status={d.status} base="simulate" />}
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ),
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col gap-4">
+                {debateLang && debateRow && <TranslationNote projectId={projectId} kind="debate" id={debateRow.id} {...debateLang} canRun={canDebate} />}
+                {debate?.status === 'COMPLETED' && (
+                  <DecisionGuidance projectId={projectId} checkpoint="DEBATE" subjectId={debate.id} canAsk={can(ctx, 'project.edit', projectId)} title="Decision on the debate outcome" />
+                )}
+                {debate ? <DebateDetail debate={debate} /> : <p className="border-t border-line px-4 py-3 text-sm text-ink-muted">No hypothesis test yet.</p>}
+              </div>
+            </div>
+          </section>
+        </Collapsible>
+      )}
       {rt?.status === 'COMPLETED' && <div className="max-w-3xl"><DecisionGuidance projectId={projectId} checkpoint="ROUNDTABLE" canAsk={can(ctx, 'project.edit', projectId)} /></div>}
       {rt?.status === 'COMPLETED' && (
         <div className="flex max-w-3xl justify-end">

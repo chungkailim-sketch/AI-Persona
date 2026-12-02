@@ -10,6 +10,8 @@
 import { revalidatePath } from 'next/cache';
 import type { Route } from 'next';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { LANG_COOKIE, parseLang } from '@/ui/i18n/translate';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { requireUserApi, AuthorizationError } from '@/auth/guard';
@@ -494,12 +496,14 @@ export async function startDebateAction(_prev: FormState, formData: FormData): P
       focusSegments: focus,
       rounds: Number(formData.get('rounds') ?? 2),
       contextRunId: String(formData.get('contextRunId') ?? '') || null,
+      roundtableId: String(formData.get('roundtableId') ?? '') || null,
+      language: parseLang((await cookies()).get(LANG_COOKIE)?.value),
     }));
   } catch (e) {
     return toState(e);
   }
   // Outside the try: a redirect is thrown, and must not be caught as a failure.
-  if (formData.get('returnTo') === 'journey') redirect(`/projects/${projectId}/personas?debate=${debateId}#debate`);
+  if (formData.get('returnTo') === 'journey') redirect(`/projects/${projectId}/simulate?debate=${debateId}#debate`);
   redirect(`/projects/${projectId}/advanced/personas?debate=${debateId}#debate`);
 }
 
@@ -508,7 +512,7 @@ export async function manageDebateAction(_prev: FormState, formData: FormData): 
   const projectId = String(formData.get('projectId') ?? '');
   const debateId = String(formData.get('recordId') ?? formData.get('debateId') ?? '');
   const op = String(formData.get('op') ?? '');
-  const base = formData.get('returnTo') === 'journey' ? 'personas' : 'advanced/personas';
+  const base = formData.get('returnTo') === 'journey' ? 'simulate' : 'advanced/personas';
   let target: string;
   try {
     const user = await requireUserApi();

@@ -118,6 +118,10 @@ export interface DebateView {
   metrics: DebateMetricsView | null;
   conclusion: { verdict: VerdictView | null; caveats: string[]; comparison: ComparisonView | null; research?: { id: string; claim: string; source: string; url: string; year: string }[] } | null;
   turns: DebateTurnView[];
+  /** The roundtable this debate continues, if any, and who was chosen to argue and why. */
+  roundtableId?: string | null;
+  language?: string;
+  selection?: { size: number; panel?: number; method: string; continues?: boolean; ranked: { personaId: string; name: string; reason: string; chosen: boolean }[] } | null;
 }
 
 // ── Form ──────────────────────────────────────────────────────────────────────
@@ -132,6 +136,7 @@ export function DebateForm({
   suggested,
   editing,
   returnTo,
+  roundtableId,
 }: {
   projectId: string;
   cohorts: { id: string; name: string; approved: number }[];
@@ -143,17 +148,20 @@ export function DebateForm({
   editing?: boolean;
   /** "journey" returns to the Personas step after starting; otherwise the Advanced persona tools. */
   returnTo?: 'journey';
+  /** Continue this roundtable: the same panel, and on its hypothesis its answers open the debate. */
+  roundtableId?: string | null;
 }) {
   const [state, action] = useActionState(startDebateAction, empty);
   return (
     <form action={action} className="flex flex-col gap-3" aria-label="Start a swarm debate">
       {suggested?.topic && (
         <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">
-          {editing ? 'Editing an earlier debate. Change the set-up and run it; the result is saved as a new debate.' : 'Pre-filled from the uploaded brief. Change anything before you run it.'}
+          {editing ? 'Editing an earlier debate. Change the set-up and run it; the result is saved as a new debate.' : roundtableId ? 'Pre-filled with the roundtable’s question and hypothesis. Change anything before you run it.' : 'Pre-filled from the uploaded brief. Change anything before you run it.'}
         </p>
       )}
       <input type="hidden" name="projectId" value={projectId} />
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+      {roundtableId && <input type="hidden" name="roundtableId" value={roundtableId} />}
       <Field id="debate-topic" label="Topic or motion to debate" required hint="What the persona agents argue about. Phrase it as a question or a claim.">
         <TextArea
           id="debate-topic"
@@ -390,7 +398,25 @@ export function DebateDetail({ debate }: { debate: DebateView }) {
         </div>
         <h3 className="text-base text-ink">{debate.topic}</h3>
         {debate.hypothesis && <p className="text-sm text-ink-muted">Hypothesis: {debate.hypothesis}</p>}
+        {debate.selection?.continues && <p className="text-xs text-ink-subtle">Continues the roundtable on this hypothesis: the persona agents open with the positions they gave there, alone, and argue from the same evidence.</p>}
       </header>
+
+      {debate.selection && debate.selection.ranked.length > 0 && (
+        <details className="panel">
+          <summary className="cursor-pointer px-3.5 py-2 text-xs font-semibold text-ink">
+            {`${debate.selection.ranked.filter((r) => r.chosen).length} of ${debate.selection.panel ?? debate.selection.ranked.length} approved personas argue — the half most relevant to the hypothesis`}
+          </summary>
+          <ul className="flex flex-col divide-y divide-line border-t border-line">
+            {debate.selection.ranked.map((r) => (
+              <li key={r.personaId} className="px-3.5 py-1.5 text-xs">
+                <span className={r.chosen ? 'font-semibold text-ink' : 'text-ink-subtle'}>{r.name}</span>
+                <span className={`ml-2 rounded-sm border px-1.5 font-mono text-[10px] ${r.chosen ? 'border-ok/40 bg-ok-soft text-ok' : 'border-line text-ink-subtle'}`}>{r.chosen ? 'argues' : 'sits out'}</span>
+                <p className="text-ink-muted">{r.reason}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {running && (
         <p role="status" className="rounded border border-info/40 bg-info-soft px-3 py-2 text-sm text-ink">
@@ -548,6 +574,7 @@ export function DebateDetail({ debate }: { debate: DebateView }) {
                             {t.content.concedes === true && <span className="rounded-sm border border-info/40 bg-info-soft px-1.5 font-mono text-[10px] text-info">concedes</span>}
                             {t.phase === 'REBUTTAL' && t.addressedTo[0] && <span className="text-[11px] text-ink-subtle">→ answering {t.addressedTo[0]}</span>}
                             {t.content.changed === true && <span className="rounded-sm border border-warn/40 bg-warn-soft px-1.5 font-mono text-[10px] text-warn">moved</span>}
+                            {t.content.fromRoundtable === true && <span className="rounded-sm border border-info/40 bg-info-soft px-1.5 font-mono text-[10px] text-info">from the roundtable</span>}
                           </div>
                           <p className="mt-1 whitespace-pre-wrap text-xs text-ink-muted">{turnText(t)}</p>
                           {handoffs.length > 0 && (

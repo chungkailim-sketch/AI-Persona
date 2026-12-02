@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { list, strings, text, toText } from '@/debate/insightSchemas';
+import { DEBATE_STANCES, type DebateStance } from '@/debate/schemas';
 
 /** A 0–100 score from whatever the model wrote ("72", "72%", 72.4). Unreadable → null. */
 const score = z.preprocess((v) => {
@@ -41,6 +42,25 @@ export const PersonaSelection = z.object({
 });
 export type PersonaSelection = z.infer<typeof PersonaSelection>;
 
+const STANCE_WORDS: [DebateStance, RegExp][] = [
+  ['support', /^(support|agree|for|pro|yes|in favou?r|支持|赞成|同意)/i],
+  ['oppose', /^(oppos|disagree|against|con\b|no\b|反对|不支持|不同意)/i],
+];
+const stance = z.preprocess((v) => {
+  const t = toText(v).trim();
+  return STANCE_WORDS.find(([, re]) => re.test(t))?.[0] ?? 'undecided';
+}, z.enum(DEBATE_STANCES));
+const unit = z.preprocess((v) => {
+  const n = typeof v === 'string' ? Number(v.replace(/[%\s]/g, '')) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n > 1 ? n / 100 : n)) : 0.5;
+}, z.number());
+
+/** A persona's position on the roundtable's hypothesis, given alone — it opens the debate. */
+export const HypothesisPosition = z.preprocess(
+  (v) => (v && typeof v === 'object' ? v : undefined),
+  z.object({ stance, confidence: unit, argument: text(1500), evidenceIds: strings(12, 12) }).optional(),
+);
+
 export const RoundtableAnswerShape = z
   .object({
     quote: text(400),
@@ -56,6 +76,9 @@ export const RoundtableAnswerShape = z
         commsAdvice: strings(4, 300),
       }),
     ),
+    /** Category scores and the stance may cite the evidence items (E1…). */
+    evidenceIds: strings(12, 12),
+    hypothesis: HypothesisPosition,
   })
   .refine((r) => r.scores.length > 0, { message: 'No category was scored.' });
 export type RoundtableAnswerShape = z.infer<typeof RoundtableAnswerShape>;

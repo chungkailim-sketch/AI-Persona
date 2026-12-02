@@ -123,8 +123,14 @@ describe('persona agent-swarm debate', () => {
     // Phase order: framing, isolated openings, review, (moderation, rebuttals, challenge) × 2, closings, verdict.
     const phases = debate.turns.map((t) => t.phase).filter((p, i, a) => p !== a[i - 1]);
     expect(phases).toEqual(['FRAMING', 'OPENING', 'EVIDENCE_REVIEW', 'MODERATION', 'REBUTTAL', 'CHALLENGE', 'MODERATION', 'REBUTTAL', 'CHALLENGE', 'CLOSING', 'VERDICT']);
+    // Half of the three approved personas, rounded up, argue: the two most relevant to the hypothesis.
     const personaKeys = new Set(debate.turns.filter((t) => t.phase === 'OPENING').map((t) => t.agentKey));
-    expect(personaKeys.size).toBe(3);
+    expect(personaKeys.size).toBe(2);
+    const selection = debate.selection as { size: number; method: string; ranked: { chosen: boolean; reason: string }[] };
+    expect(selection.size).toBe(2);
+    expect(selection.ranked).toHaveLength(3);
+    expect(selection.ranked.filter((r) => r.chosen)).toHaveLength(2);
+    expect(selection.ranked.every((r) => r.reason)).toBe(true);
 
     // The swarm saw only the statements about the motion, from the latest wave.
     const evidence = debate.evidence as { items: { statement: string; wave: string }[]; focus: { requested: string; matched: string | null }[]; comparison: { segments: string[]; higherA: number } };
@@ -143,14 +149,16 @@ describe('persona agent-swarm debate', () => {
     }
 
     const metrics = debate.metrics as { panelSize: number; entropy: number };
-    expect(metrics.panelSize).toBe(3);
+    expect(metrics.panelSize).toBe(2);
     const conclusion = debate.conclusion as { verdict: { answer: string } | null; caveats: string[] };
     expect(conclusion.verdict?.answer).toBeTruthy();
     expect(conclusion.caveats.join(' ')).toMatch(/mock provider/);
 
     // Every model call is accounted to the debate, none to a run.
+    // One per turn, plus the call that ranked the panel by relevance to the hypothesis.
     const calls = await db.modelCall.findMany({ where: { debateId } });
-    expect(calls.length).toBe(debate.turns.length);
+    expect(calls.length).toBe(debate.turns.length + 1);
+    expect(calls.filter((c) => c.stage === 'DEBATE_PANEL')).toHaveLength(1);
     expect(calls.every((c) => c.runId === null && c.provider === 'mock')).toBe(true);
   });
 
@@ -199,40 +207,28 @@ describe('using a completed debate', () => {
     await expect(requestInsight(owner, projectId, debateId, { kind: 'COMMS_REPORT' })).rejects.toBeInstanceOf(DebateRequestRefused);
   });
 
-  it('puts a question to every persona, counts the category ratings in code, writes a report, and runs an interview with memory', async () => {
+  it('no longer puts new panel questions (a roundtable does that), writes a report, and runs an interview with memory', async () => {
     const { owner, projectId, cohortId } = await readyProject();
     const { debateId } = await requestDebate(owner, projectId, { cohortId, topic: TOPIC, rounds: 1 });
     expect((await executeDebate(debateId)).status).toBe('COMPLETED');
 
-    // Panel question
-    const { artifactIds: [panelId] } = await requestInsight(owner, projectId, debateId, {
-      kind: 'PANEL_QUESTION',
-      prompt: 'In the next one year, which categories would you be willing to try a Chinese brand in?',
+    // A question to the whole panel is a roundtable now, on the 0–100 scale.
+    await expect(requestInsight(owner, projectId, debateId, { kind: 'PANEL_QUESTION', prompt: 'Which categories would you try a Chinese brand in?' })).rejects.toMatchObject({
+      problems: [expect.stringMatching(/roundtable/)],
     });
-    expect(await db.job.count({ where: { kind: 'debate_insight' } })).toBe(1);
-    expect((await executeInsight(panelId!)).status).toBe('COMPLETED');
-    const panel = await db.debateArtifact.findUniqueOrThrow({ where: { id: panelId! } });
-    const pc = panel.content as { answers: { ok: boolean; market: string }[]; tally: { category: string; counts: { very_likely: number; likely: number; unlikely: number; would_not: number }; willingShare: number }[] };
-    expect(pc.answers).toHaveLength(3);
-    expect(pc.answers.every((a) => a.ok)).toBe(true);
-    expect(pc.answers[0]!.market).toBe('China');
-    const phones = pc.tally.find((t) => t.category === 'Smartphones & consumer electronics')!;
-    // The mock rates phones very likely or likely for everyone, so all three are willing.
-    expect(phones.willingShare).toBe(1);
-    expect(phones.counts.very_likely + phones.counts.likely).toBe(3);
 
     // Report, which reads the panel result
     const { artifactIds: [reportId] } = await requestInsight(owner, projectId, debateId, { kind: 'COMMS_REPORT', options: { brand: 'Test brand', markets: 'Indonesia' } });
     expect((await executeInsight(reportId!)).status).toBe('COMPLETED');
     const report = await db.debateArtifact.findUniqueOrThrow({ where: { id: reportId! } });
-    expect((report.content as { basedOn: { panelQuestionId: string } }).basedOn.panelQuestionId).toBe(panelId);
+    expect((report.content as { basedOn: { panelQuestionId: string | null } }).basedOn.panelQuestionId).toBeNull();
     const md = reportMarkdown(report.content as never, { topic: TOPIC, createdAt: report.createdAt, isMock: true });
     expect(md).toContain('## Executive summary');
     expect(md).toContain('not real respondents');
 
     // Self-introductions for every persona agent
     const intros = await requestInsight(owner, projectId, debateId, { kind: 'SELF_INTRO', agentKey: 'all' });
-    expect(intros.artifactIds).toHaveLength(3);
+    expect(intros.artifactIds).toHaveLength(2);
     for (const id of intros.artifactIds) expect((await executeInsight(id)).status).toBe('COMPLETED');
 
     // Interview: the second question is sent with the first question and answer as history
@@ -243,28 +239,6 @@ describe('using a completed debate', () => {
     const calls = await db.modelCall.findMany({ where: { debateId, stage: 'INSIGHT_INTERVIEW' }, orderBy: { createdAt: 'asc' } });
     expect(calls).toHaveLength(2);
     expect((await db.debateArtifact.findUniqueOrThrow({ where: { id: q2.artifactIds[0]! } })).status).toBe('COMPLETED');
-
-    // A panel built from the data on a chosen segment group and market, instead of the debate's personas
-    const { artifactIds: [dataPanelId] } = await requestInsight(owner, projectId, debateId, {
-      kind: 'PANEL_QUESTION',
-      prompt: 'Which categories would you try a new brand in?',
-      options: { panel: 'data', segmentGroups: ['Age groups'], markets: ['China'], maxPersonas: '2' },
-    });
-    expect((await executeInsight(dataPanelId!)).status).toBe('COMPLETED');
-    const dp = (await db.debateArtifact.findUniqueOrThrow({ where: { id: dataPanelId! } })).content as { panel: { source: string }; answers: { agentKey: string; ok: boolean }[] };
-    expect(dp.panel.source).toBe('data');
-    expect(dp.answers.map((a) => a.agentKey)).toEqual(['D1', 'D2']);
-    expect(dp.answers.every((a) => a.ok)).toBe(true);
-
-    // A segment group the data does not publish fails with a reason
-    const { artifactIds: [noneId] } = await requestInsight(owner, projectId, debateId, {
-      kind: 'PANEL_QUESTION',
-      prompt: 'Which categories would you try a new brand in?',
-      options: { panel: 'data', segmentGroups: ['Household income'] },
-    });
-    const none = await executeInsight(noneId!);
-    expect(none.status).toBe('FAILED');
-    expect(none.reason).toMatch(/No published segment/);
 
     // An unknown persona is refused
     await expect(requestInsight(owner, projectId, debateId, { kind: 'INTERVIEW', agentKey: 'P99', prompt: 'Hello there, persona?' })).rejects.toBeInstanceOf(DebateRequestRefused);

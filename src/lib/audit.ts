@@ -53,6 +53,7 @@ export const AUDIT_ACTIONS = [
   'persona.cohort.approved',
   'debate.requested',
   'persona.cast.requested',
+  'persona.cast.selected',
   'roundtable.requested',
   'brief.imported',
   'geo.audit.uploaded',

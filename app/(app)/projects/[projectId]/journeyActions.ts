@@ -16,6 +16,8 @@ import { EvidenceRefused } from '@/model/context';
 import { ApprovalRefused } from '@/server/personas';
 import {
   approveCast,
+  saveCastSelection,
+  requestTranslation,
   JourneyRefused,
   renameCastPersona,
   requestCast,
@@ -85,6 +87,19 @@ export async function approveCastAction(_prev: FormState, formData: FormData): P
   return { ok: 'Cast approved.' };
 }
 
+export async function saveCastSelectionAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const projectId = String(formData.get('projectId') ?? '');
+  let selected = 0;
+  try {
+    const user = await requireUserApi();
+    ({ selected } = await saveCastSelection(user, projectId, String(formData.get('cohortId') ?? ''), formData.getAll('personaIds').map(String)));
+  } catch (e) {
+    return toState(e);
+  }
+  refresh(projectId);
+  return { ok: `${selected} personas approved for the roundtable and debate.` };
+}
+
 export async function renamePersonaAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const projectId = String(formData.get('projectId') ?? '');
   try {
@@ -101,7 +116,7 @@ export async function startRoundtableAction(_prev: FormState, formData: FormData
   const projectId = String(formData.get('projectId') ?? '');
   try {
     const user = await requireUserApi();
-    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto');
+    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto', String(formData.get('hypothesis') ?? ''));
   } catch (e) {
     return toState(e);
   }
@@ -365,4 +380,17 @@ export async function saveCreativeBriefAction(_prev: FormState, formData: FormDa
   }
   revalidatePath(`/projects/${projectId}/results`);
   return { ok: 'Creative brief saved. The Word and Markdown downloads now carry your edits.' };
+}
+
+export async function translateContentAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const projectId = String(formData.get('projectId') ?? '');
+  const kind = formData.get('kind') === 'debate' ? 'debate' : 'roundtable';
+  try {
+    const user = await requireUserApi();
+    await requestTranslation(user, projectId, kind, String(formData.get('id') ?? ''));
+  } catch (e) {
+    return toState(e);
+  }
+  refresh(projectId);
+  return { ok: 'Translating. This page shows it when it is ready.' };
 }

@@ -42,6 +42,25 @@ export function registerTranslations(entries: Record<string, string>): void {
   for (const [en, zh] of Object.entries(entries)) EXTRA[en.replace(/\s+/g, ' ').trim()] = zh;
 }
 
+// The other direction: content written in Chinese (a roundtable run in Chinese), with its stored
+// English translation, shown when the interface is in English.
+const EXTRA_EN: Record<string, string> = {};
+export function registerEnglish(entries: Record<string, string>): void {
+  for (const [zh, en] of Object.entries(entries)) EXTRA_EN[zh.replace(/\s+/g, ' ').trim()] = en;
+}
+export function hasEnglish(): boolean {
+  for (const _ in EXTRA_EN) return true;
+  return false;
+}
+/** The registered English for a piece of Chinese content, or null. */
+export function toEnglish(text: string): string | null {
+  const lead = /^\s*/.exec(text)![0];
+  const trail = /\s*$/.exec(text)![0];
+  const core = text.slice(lead.length, text.length - trail.length).replace(/\s+/g, ' ');
+  const en = core ? EXTRA_EN[core] : undefined;
+  return en === undefined ? null : lead + en + trail;
+}
+
 // Keys with `{}` slots stand for any text (a file name, a market, a person), not only numbers. The
 // slot's text is itself translated where it is interface wording, and kept as it is otherwise. In the
 // translation, `{}` takes the slots in order and `{1}`, `{2}` … by position.

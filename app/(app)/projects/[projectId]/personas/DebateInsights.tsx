@@ -70,19 +70,21 @@ export function DebateInsights({
   artifacts: InsightArtifactView[];
   panelOptions: { groups: string[]; markets: string[] };
 }) {
-  const [tab, setTab] = useState<Tab>('panel');
+  // Questions to the whole panel are roundtables now; earlier panel questions stay readable here.
+  const earlierPanel = artifacts.some((a) => a.kind === 'PANEL_QUESTION');
+  const [tab, setTab] = useState<Tab>(earlierPanel ? 'panel' : 'report');
   const pending = artifacts.some((a) => a.status === 'QUEUED' || a.status === 'RUNNING');
 
   if (!completed) {
     return (
       <p className="border-t border-line px-4 py-3 text-sm text-ink-muted">
-        When this debate completes you can put questions to the panel, generate a communications strategy report, and interview the personas here.
+        When this debate completes you can generate a communications strategy report and interview the personas here.
       </p>
     );
   }
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'panel', label: 'Ask the panel' },
+    ...(earlierPanel ? [{ key: 'panel' as Tab, label: 'Earlier panel questions' }] : []),
     { key: 'report', label: 'Communications strategy report' },
     { key: 'personas', label: 'Meet and interview the personas' },
   ];
@@ -109,7 +111,7 @@ export function DebateInsights({
           </button>
         ))}
       </div>
-      {tab === 'panel' && <PanelTab projectId={projectId} debateId={debateId} canRun={canRun} debatePanelSize={personas.length} panelOptions={panelOptions} artifacts={artifacts.filter((a) => a.kind === 'PANEL_QUESTION')} />}
+      {tab === 'panel' && earlierPanel && <PanelTab projectId={projectId} debateId={debateId} canRun={false} debatePanelSize={personas.length} panelOptions={panelOptions} artifacts={artifacts.filter((a) => a.kind === 'PANEL_QUESTION')} />}
       {tab === 'report' && <ReportTab projectId={projectId} debateId={debateId} canRun={canRun} artifacts={artifacts.filter((a) => a.kind === 'COMMS_REPORT')} />}
       {tab === 'personas' && <PersonaTab projectId={projectId} debateId={debateId} canRun={canRun} personas={personas} artifacts={artifacts} />}
     </div>

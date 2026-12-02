@@ -35,11 +35,11 @@ const BATCH = 60;
 const MAX_STRINGS = 3000;
 const MAX_LENGTH = 2000;
 
-const hash = (s: string) => createHash('sha256').update(s).digest('hex');
+export const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /** Strings worth translating: words, not bare figures, names of files or links. */
-function clean(strings: unknown[]): string[] {
+export function clean(strings: unknown[]): string[] {
   const out = new Set<string>();
   for (const v of strings) {
     if (typeof v !== 'string') continue;

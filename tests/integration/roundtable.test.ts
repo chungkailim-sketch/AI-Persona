@@ -26,6 +26,7 @@ import {
   marketInputs,
   requestCast,
   requestRoundtable,
+  saveCastSelection,
   saveMarketInputs,
   saveStudyBrief,
   DEFAULT_CATEGORIES,
@@ -33,6 +34,11 @@ import {
 } from '../../src/roundtable/service';
 import { executeCast, executeRoundtable, roundtableView, type CastProfile, type ScoredCategory } from '../../src/roundtable/engine';
 import { entryIndex, potentialIndex } from '../../src/roundtable/marketIndex';
+import { requestDebate, requestInsight } from '../../src/debate/service';
+import { executeDebate } from '../../src/debate/engine';
+import { executeInsight } from '../../src/debate/insights';
+import { executeContentTranslation, translationsFor } from '../../src/roundtable/contentLocale';
+import { executeComparison, startComparison } from '../../src/roundtable/compare';
 
 class MemoryStore implements StorageAdapter {
   readonly name = 'memory';
@@ -135,7 +141,7 @@ describe('simplified journey: cast and roundtable', () => {
     // Every model call is recorded against the cast.
     expect(await db.modelCall.count({ where: { cohortId } })).toBe(6);
 
-    await expect(requestRoundtable(owner, projectId, 'en')).rejects.toThrow(/Approve the cast/);
+    await expect(requestRoundtable(owner, projectId, 'en')).rejects.toThrow(/Tick and approve/);
     await approveCast(owner, projectId, cohortId);
     const { roundtableId } = await requestRoundtable(owner, projectId, 'en');
     const rt = await executeRoundtable(roundtableId);
@@ -149,6 +155,18 @@ describe('simplified journey: cast and roundtable', () => {
     // The brief the roundtable used is kept as it was; a later edit becomes version 2.
     await saveStudyBrief(owner, projectId, { context: '', markets: ['Thailand'], question: DEFAULT_QUESTION.en, categories: ['A', 'B'] });
     expect(await db.brief.count({ where: { projectId } })).toBe(2);
+
+    // Before/after: the same roundtable re-run under the current prompt, compared in code (once).
+    await db.roundtable.update({ where: { id: roundtableId }, data: { promptVersion: '1.0.0' } });
+    expect(await startComparison()).toEqual({ beforeId: roundtableId });
+    await startComparison();
+    expect(await db.job.count({ where: { kind: 'roundtable_compare' } })).toBe(1);
+    const cmp = await executeComparison({ beforeId: roundtableId });
+    expect(cmp.promptVersions).toEqual({ before: '1.0.0', after: '2.0.0' });
+    expect(cmp.answered).toEqual({ before: 6, after: 6 });
+    expect(cmp.cells).toHaveLength(2 * 8);
+    expect(cmp.samples).toHaveLength(5);
+    expect(cmp.citationsPerAnswer.after).toBeGreaterThan(0);
 
     const view = roundtableView(stored.categories, stored.answers.map((a) => ({ ...a, scores: a.scores as unknown as ScoredCategory[] })));
     expect(view.markets.map((m) => m.market).sort()).toEqual(['Indonesia', 'Thailand']);
@@ -196,5 +214,72 @@ describe('simplified journey: cast and roundtable', () => {
     const all = await requestRoundtable(owner, projectId, 'en', 'all');
     await executeRoundtable(all.roundtableId);
     expect(await db.roundtableAnswer.count({ where: { roundtableId: all.roundtableId } })).toBe(6);
+  });
+
+  it('runs the panel the team ticked with a hypothesis, then continues it as a debate among the most relevant half', async () => {
+    const { owner, projectId } = await readyProject();
+    await saveStudyBrief(owner, projectId, { context: '', markets: ['Indonesia', 'Thailand'], question: DEFAULT_QUESTION.en, categories: DEFAULT_CATEGORIES.en });
+    const { cohortId } = await requestCast(owner, projectId, 'en');
+    await executeCast((await db.job.findFirstOrThrow({ where: { kind: 'cast' } })).input as never);
+    const personas = await db.persona.findMany({ where: { cohortId }, orderBy: { createdAt: 'asc' } });
+    expect(personas).toHaveLength(6);
+
+    // Ticking: one persona is not a panel; five are approved; unticking one later switches it off.
+    await expect(saveCastSelection(owner, projectId, cohortId, [personas[0]!.id])).rejects.toBeInstanceOf(JourneyRefused);
+    await saveCastSelection(owner, projectId, cohortId, personas.slice(0, 5).map((p) => p.id));
+    await saveCastSelection(owner, projectId, cohortId, personas.slice(0, 4).map((p) => p.id));
+    const versions = await db.personaVersion.findMany({ where: { personaId: { in: personas.map((p) => p.id) } } });
+    const v = (i: number) => versions.find((x) => x.personaId === personas[i]!.id)!;
+    expect([0, 1, 2, 3].every((i) => v(i).approval === 'APPROVED' && v(i).enabled)).toBe(true);
+    expect(v(4).approval).toBe('APPROVED'); // approved versions are never un-approved…
+    expect(v(4).enabled).toBe(false); //       …only switched off
+    expect(v(5).approval).not.toBe('APPROVED');
+
+    const HYPOTHESIS = 'Higher-income personas are the most open to trying Chinese brands';
+    const { roundtableId } = await requestRoundtable(owner, projectId, 'en', 'all', HYPOTHESIS);
+    expect((await executeRoundtable(roundtableId)).status).toBe('COMPLETED');
+    const rt = await db.roundtable.findUniqueOrThrow({ where: { id: roundtableId }, include: { answers: true } });
+    expect(rt.promptVersion).toBe('2.0.0');
+    expect(rt.answers.map((a) => a.personaId).sort()).toEqual(personas.slice(0, 4).map((p) => p.id).sort());
+    expect(rt.answers.every((a) => a.stance && a.argument && a.confidence !== null)).toBe(true);
+    // The personas were shown the same evidence a debate argues from, and cited only items that exist.
+    const evidence = rt.evidence as { items: { id: string }[] };
+    expect(evidence.items.length).toBeGreaterThan(0);
+    const ids = new Set(evidence.items.map((e) => e.id));
+    expect(rt.answers.every((a) => a.evidenceIds.every((id) => ids.has(id)))).toBe(true);
+
+    // The other language: queued on completion, translated once, and then complete.
+    const tJob = await db.job.findFirstOrThrow({ where: { kind: 'content_translate' } });
+    expect(tJob.input).toMatchObject({ kind: 'roundtable', id: roundtableId, target: 'zh' });
+    expect((await executeContentTranslation(tJob.input as never)).translated).toBeGreaterThan(0);
+    const zh = await translationsFor({ kind: 'roundtable', id: roundtableId }, 'en');
+    expect(zh.missing).toBe(0);
+    expect(zh.entries[rt.answers[0]!.quote!]).toMatch(/模拟译文/);
+
+    // A debate on the same hypothesis continues the roundtable: half the panel argues, opening with
+    // the positions it gave in the roundtable — no opening is asked of the model again.
+    const { debateId } = await requestDebate(owner, projectId, { cohortId, topic: DEFAULT_QUESTION.en, hypothesis: HYPOTHESIS, rounds: 1, roundtableId });
+    expect((await executeDebate(debateId)).status).toBe('COMPLETED');
+    const debate = await db.debate.findUniqueOrThrow({ where: { id: debateId }, include: { turns: true } });
+    const sel = debate.selection as { size: number; continues: boolean; ranked: { personaId: string; chosen: boolean }[] };
+    expect(sel.size).toBe(2);
+    expect(sel.continues).toBe(true);
+    expect(sel.ranked.map((r) => r.personaId).sort()).toEqual(personas.slice(0, 4).map((p) => p.id).sort());
+    const openings = debate.turns.filter((t) => t.phase === 'OPENING');
+    expect(openings).toHaveLength(2);
+    expect(openings.every((t) => (t.content as { fromRoundtable?: boolean }).fromRoundtable === true)).toBe(true);
+    expect(await db.modelCall.count({ where: { debateId, stage: 'DEBATE_OPENING' } })).toBe(0);
+    expect(debate.evidence).toMatchObject({ items: evidence.items });
+
+    // The communications report counts the roundtable's 0–100 scores in bands.
+    const { artifactIds: [reportId] } = await requestInsight(owner, projectId, debateId, { kind: 'COMMS_REPORT' });
+    expect((await executeInsight(reportId!)).status).toBe('COMPLETED');
+    const report = await db.debateArtifact.findUniqueOrThrow({ where: { id: reportId! } });
+    expect((report.content as { basedOn: { roundtableId: string } }).basedOn.roundtableId).toBe(roundtableId);
+
+    // Another hypothesis on the same panel argues from fresh openings.
+    const other = await requestDebate(owner, projectId, { cohortId, topic: DEFAULT_QUESTION.en, hypothesis: 'Price-led personas will not try Chinese brands', rounds: 1, roundtableId });
+    expect((await executeDebate(other.debateId)).status).toBe('COMPLETED');
+    expect(await db.modelCall.count({ where: { debateId: other.debateId, stage: 'DEBATE_OPENING' } })).toBe(2);
   });
 });

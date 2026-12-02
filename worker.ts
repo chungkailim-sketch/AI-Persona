@@ -42,6 +42,8 @@ import { executeBriefImport } from './src/advice/briefImport';
 import { executeGeoAudit } from './src/geo/audit';
 import { executeCreativeBrief } from './src/creative/brief';
 import { executeReportTranslation } from './src/roundtable/reportLocale';
+import { executeContentTranslation } from './src/roundtable/contentLocale';
+import { executeComparison, startComparison } from './src/roundtable/compare';
 
 const WORKER_ID = `${process.env.RAILWAY_REPLICA_ID ?? 'local'}-${randomUUID().slice(0, 8)}`;
 
@@ -150,6 +152,20 @@ async function handle(job: ClaimedJob): Promise<Record<string, unknown>> {
       const input = job.input as { projectId?: string; roundtableId?: string; lang?: string; strings?: unknown[] };
       if (!input.projectId || !input.roundtableId) throw new Error('Job input does not name a report.');
       const outcome = await executeReportTranslation({ projectId: input.projectId, roundtableId: input.roundtableId, lang: input.lang, strings: input.strings });
+      return outcome as unknown as Record<string, unknown>;
+    }
+    case 'roundtable_compare': {
+      const outcome = await executeComparison(job.input as { beforeId?: string });
+      // One line per part, so the platform's log viewer keeps each whole.
+      const { cells, samples, ...head } = outcome;
+      log('[roundtable-compare] summary', head as unknown as Record<string, unknown>);
+      for (let i = 0; i < cells.length; i += 12) log('[roundtable-compare] cells', { part: i / 12 + 1, cells: cells.slice(i, i + 12) });
+      for (const s of samples) log('[roundtable-compare] sample', s as unknown as Record<string, unknown>);
+      return outcome as unknown as Record<string, unknown>;
+    }
+    case 'content_translate': {
+      // Records nothing on the run it translates: a failed translation never fails a completed run.
+      const outcome = await executeContentTranslation(job.input as { kind?: string; id?: string; target?: string });
       return outcome as unknown as Record<string, unknown>;
     }
     case 'creative_brief': {
@@ -275,6 +291,12 @@ async function loop(): Promise<void> {
   const concurrency = env().WORKER_CONCURRENCY;
   log('worker started', { concurrency });
   void ensurePhotoHeadshots();
+  // A one-off before/after comparison of the roundtable prompt, when asked for (runs once per roundtable).
+  if (process.env.ROUNDTABLE_COMPARE === 'latest') {
+    void startComparison()
+      .then((r) => log('[roundtable-compare] queued', { beforeId: r?.beforeId ?? null }))
+      .catch((e: unknown) => log('[roundtable-compare] could not start', { error: e instanceof Error ? e.message : String(e) }));
+  }
 
   const reclaimTimer = setInterval(() => {
     void reclaimStalled()
@@ -289,7 +311,7 @@ async function loop(): Promise<void> {
     }
     let job: ClaimedJob | null = null;
     try {
-      job = await claimNext(WORKER_ID, ['ingest', 'simulate', 'export', 'demo_provision', 'trend_analysis', 'debate', 'debate_insight', 'cast', 'roundtable', 'advice', 'headshots', 'brief_import', 'report_translate', 'creative_brief', 'geo_audit']);
+      job = await claimNext(WORKER_ID, ['ingest', 'simulate', 'export', 'demo_provision', 'trend_analysis', 'debate', 'debate_insight', 'cast', 'roundtable', 'advice', 'headshots', 'brief_import', 'report_translate', 'content_translate', 'roundtable_compare', 'creative_brief', 'geo_audit']);
     } catch (e) {
       log('could not reach the queue', { error: e instanceof Error ? e.message : String(e) });
       await new Promise((r) => setTimeout(r, 5_000));

@@ -21,6 +21,9 @@ export function toDebateView(row: NonNullable<Awaited<ReturnType<typeof getDebat
     evidence: (row.evidence ?? null) as unknown as DebateView['evidence'],
     metrics: (row.metrics ?? null) as unknown as DebateView['metrics'],
     conclusion: (row.conclusion ?? null) as unknown as DebateView['conclusion'],
+    roundtableId: row.roundtableId,
+    language: row.language,
+    selection: (row.selection ?? null) as unknown as DebateView['selection'],
     turns: row.turns.map((t) => ({
       seq: t.seq,
       round: t.round,

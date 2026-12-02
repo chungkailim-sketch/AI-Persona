@@ -1308,11 +1308,21 @@ model Debate {
   startedAt     DateTime?
   completedAt   DateTime?
 
+  /// The roundtable this debate continues: its answers are the debate's opening positions and its
+  /// evidence is the debate's evidence. Null for a debate run on its own (before the two were merged).
+  roundtableId  String?
+  roundtable    Roundtable? @relation(fields: [roundtableId], references: [id], onDelete: SetNull)
+  /// en | zh — the language the agents argue in; the other language is a stored translation.
+  language      String    @default("en")
+  /// Who argues: { size, method, ranked: [{ personaId, reason, chosen }] }
+  selection     Json?
+
   turns      DebateTurn[]
   modelCalls ModelCall[]
   artifacts  DebateArtifact[]
 
   @@index([projectId, createdAt])
+  @@index([roundtableId])
 }
 
 /// Something made from a completed debate: a question put to the whole panel, a communications
@@ -1371,6 +1381,11 @@ model Roundtable {
   question      String
   categories    String[]
   context       String?
+  /// A hypothesis each persona also takes a stance on, so the answers can open a debate.
+  hypothesis    String?
+  /// The survey evidence items (E1…) every persona was shown, with sources and the segment comparison.
+  evidence      Json?
+  promptVersion String?
   language      String    @default("en") // en | zh — the language the personas answer in
   seed          Int
   status        String    @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED
@@ -1390,6 +1405,7 @@ model Roundtable {
 
   answers    RoundtableAnswer[]
   modelCalls ModelCall[]
+  debates    Debate[]
 
   @@index([projectId, createdAt])
 }
@@ -1411,6 +1427,11 @@ model RoundtableAnswer {
   barriers     String[]
   /// Profile page: mindset, how to reach, what holds back, comms advice.
   profile      Json?
+  /// On the roundtable's hypothesis, given alone: support | oppose | undecided, 0–1, and why.
+  stance       String?
+  confidence   Float?
+  argument     String?
+  evidenceIds  String[]   @default([])
   createdAt    DateTime   @default(now())
 
   @@unique([roundtableId, personaId])

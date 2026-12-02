@@ -78,10 +78,13 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByRole('columnheader', { name: 'Indonesia' })).toBeVisible();
   await expect(page.getByText('Premium Pioneers').first()).toBeVisible();
   await shot(page, '3-personas');
-  await page.getByRole('button', { name: 'Approve personas' }).click();
+  // Tick the personas to take forward: leave one out, then approve the eight.
+  await expect(page.getByText('9 of 9 personas selected for the roundtable and debate')).toBeVisible();
+  await page.getByRole('checkbox', { name: /for the roundtable and debate/ }).last().uncheck();
+  await expect(page.getByText('8 of 9 personas selected for the roundtable and debate')).toBeVisible();
+  await page.getByRole('button', { name: 'Approve selected (8)' }).click();
   await openAll(page);
   await expect(page.getByText('Approved', { exact: true })).toBeVisible();
-  await expect(page.getByText('Agent swarm debate', { exact: true }).first()).toBeVisible();
 
   // Open a persona and interview it.
   await page.locator('[data-persona-card]').first().click();
@@ -91,12 +94,35 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByText(/Placeholder interview answer/)).toBeVisible({ timeout: 30_000 });
   await shot(page, '3b-interview');
 
-  // 4 Roundtable
+  // 4 Roundtable & debate: the eight approved personas answer and take a position on the hypothesis.
   await goAndHydrate(page, `/projects/${id}/simulate`);
+  await page.getByLabel('Hypothesis to test (optional)').fill('Higher-income personas are the most open to Chinese brands');
+  await page.getByRole('radio', { name: /Every persona/ }).check();
   await page.getByRole('button', { name: 'Start the roundtable' }).click();
   await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByText('9 of 9 answered').first()).toBeVisible();
+  await expect(page.getByText('8 of 8 answered').first()).toBeVisible();
+  await openAll(page);
+  await expect(page.getByText('Positions on the hypothesis, given alone:')).toBeVisible();
   await shot(page, '4-roundtable');
+
+  // Test the hypothesis on the panel: half of it argues, opening with its roundtable positions.
+  await page.getByRole('button', { name: 'Run the swarm debate' }).click();
+  await expect(page).toHaveURL(/debate=/, { timeout: 30_000 });
+  await expect(page.locator('[data-debate-status="COMPLETED"]')).toBeVisible({ timeout: 120_000 });
+  await openAll(page);
+  await expect(page.getByText('4 of 8 approved personas argue — the half most relevant to the hypothesis')).toBeVisible();
+  await expect(page.getByText('from the roundtable').first()).toBeVisible();
+  await expect(page.getByText('Hypothesis tests on this roundtable')).toBeVisible();
+  await shot(page, '4b-debate');
+
+  // Both languages: the roundtable's answers are translated once, and the switch shows them.
+  await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
+  await goAndHydrate(page, `/projects/${id}/simulate`);
+  await openAll(page);
+  await page.locator('[data-lang-switch]').click();
+  await expect(page.getByText(/【模拟译文】\[MOCK\] Placeholder quote/).first()).toBeVisible({ timeout: 15_000 });
+  await page.locator('[data-lang-switch]').click();
+  await expect(page.getByText(/“\[MOCK\] Placeholder quote/).first()).toBeVisible();
 
   // 5 Report
   await goAndHydrate(page, `/projects/${id}/results`);

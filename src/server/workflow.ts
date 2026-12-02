@@ -6,6 +6,7 @@
  * step always carries its reason (FR-83), and every step stays reachable — a blocked step explains
  * itself on arrival rather than being a dead control.
  */
+import { MIN_PANEL, onPanel } from '@/roundtable/panel';
 import { prisma } from '@/lib/prisma';
 import { assessUsability } from '@/ingest/pipeline';
 import { studyBriefMissing } from '@/roundtable/service';
@@ -38,7 +39,7 @@ export async function computeWorkflowState(projectId: string): Promise<WorkflowS
     prisma.cohort.findFirst({
       where: { projectId, kind: 'cast' },
       orderBy: { generatedAt: 'desc' },
-      select: { generatedAt: true, buildStatus: true, buildError: true, personas: { select: { versions: { orderBy: { versionNo: 'desc' }, take: 1, select: { approval: true } } } } },
+      select: { generatedAt: true, buildStatus: true, buildError: true, personas: { select: { versions: { orderBy: { versionNo: 'desc' }, take: 1, select: { approval: true, enabled: true } } } } },
     }),
     prisma.roundtable.findFirst({
       where: { projectId },
@@ -75,7 +76,8 @@ export async function computeWorkflowState(projectId: string): Promise<WorkflowS
       : { status: 'warning', reason: missing[0] ?? 'Incomplete.', unresolved: missing.length, lastSavedAt: iso(brief.updatedAt) };
 
   // ── 3. Cast ──
-  const pending = cast ? cast.personas.filter((p) => p.versions[0]?.approval !== 'APPROVED').length : 0;
+  const panel = cast ? cast.personas.filter((p) => onPanel(p.versions[0])).length : 0;
+  const pending = panel < MIN_PANEL ? 1 : 0;
   let castState: WorkflowStepState;
   if (!cast) {
     const needs = [usable === 0 && 'data that is ready'].filter(Boolean) as string[];
@@ -87,7 +89,7 @@ export async function computeWorkflowState(projectId: string): Promise<WorkflowS
   } else if (cast.buildStatus === 'FAILED') {
     castState = { status: 'error', reason: cast.buildError ?? 'The personas could not be built.', unresolved: 1, lastSavedAt: iso(cast.generatedAt) };
   } else if (pending > 0) {
-    castState = { status: 'warning', reason: 'Review and approve the personas.', unresolved: 0, lastSavedAt: iso(cast.generatedAt) };
+    castState = { status: 'warning', reason: `Tick and approve at least ${MIN_PANEL} personas.`, unresolved: 0, lastSavedAt: iso(cast.generatedAt) };
   } else {
     castState = { status: 'complete', reason: null, unresolved: 0, lastSavedAt: iso(cast.generatedAt) };
   }
