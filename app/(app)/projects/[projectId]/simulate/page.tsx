@@ -28,7 +28,7 @@ import { toDebateView } from '../personas/debateView';
 import { projectModules } from '@/modules/project';
 import { Collapsible } from '@/ui/Collapsible';
 
-export const metadata = { title: 'Roundtable & debate · RF AI Persona Intelligence' };
+export const metadata = { title: 'Roundtable · RF AI Persona Intelligence' };
 export const dynamic = 'force-dynamic';
 
 const BAND_CLS = { willing: 'border-ok/40 bg-ok-soft text-ok', depends: 'border-warn/40 bg-warn-soft text-warn', unlikely: 'border-line bg-pending-soft text-pending' } as const;
@@ -100,7 +100,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
       {rtLang && rt && <TranslationNote projectId={projectId} kind="roundtable" id={rt.id} {...rtLang} canRun={canRun} />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Roundtable &amp; debate</h1>
+          <h1 className="text-2xl">Roundtable</h1>
           <p className="mt-1 max-w-prose text-sm text-ink-muted">Every approved persona answers the question alone, scores each category from 0 to 100 and takes a position on the hypothesis. Then test the hypothesis as a debate among the half of the panel most relevant to it.</p>
         </div>
         <Link href={`/projects/${projectId}/advanced/simulate` as Route} className="text-sm text-link underline-offset-2 hover:underline">

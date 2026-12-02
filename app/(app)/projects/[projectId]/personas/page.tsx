@@ -59,7 +59,7 @@ export default async function PersonasStepPage(props: PageProps<'/projects/[proj
   // The panel: the personas ticked and approved. The roundtable and the debate both run on it.
   const panel = people.filter((p) => p.onPanel).map((p) => p.id);
   const approved = panel.length >= MIN_PANEL;
-  const nextStep = modules.has('roundtable') ? { href: 'simulate', label: 'Next: Roundtable & debate →' } : { href: 'results', label: 'Next: Results →' };
+  const nextStep = modules.has('roundtable') ? { href: 'simulate', label: 'Next: Roundtable →' } : { href: 'results', label: 'Next: Results →' };
   const castMarkets = [...new Set(people.map((p) => p.profile?.market).filter((m): m is string => Boolean(m)))];
   // Rows: one per parameter value (tier or segment), in the order the personas were built.
   const rows: { key: string; group: string; tier: number; label: string }[] = [];
