@@ -70,6 +70,11 @@ test('shows estimated spend over time, by day, week or month, and by provider, m
   await expect(spend.getByRole('list', { name: 'Legend' }).getByText('roundtable answer')).toBeVisible();
   await expect(page).toHaveURL(/view=month/);
   await expect(page).toHaveURL(/by=stage/);
+  // By project: these test calls belong to none, so they show as "No project".
+  await spend.getByLabel('Break down by').selectOption('project');
+  await expect(spend.getByRole('img', { name: /stacked by project/ })).toBeVisible();
+  await expect(spend.getByRole('list', { name: 'Legend' }).getByText('No project')).toBeVisible();
+  await spend.getByLabel('Break down by').selectOption('stage');
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/usage-month.png` });
 
   // The same figures as a table.

@@ -3403,4 +3403,5 @@ export const ZH: Record<string, string> = {
   "Month": "月份",
   "No model spend in this period.": "此期间没有模型支出。",
   "Week of {}": "{} 当周",
+  "No project": "无所属项目",
 };

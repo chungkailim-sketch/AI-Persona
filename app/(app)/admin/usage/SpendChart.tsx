@@ -58,6 +58,7 @@ export function SpendControls({ granularity, dimension }: { granularity: Granula
           <option value="provider">Provider</option>
           <option value="model">Model</option>
           <option value="stage">Stage</option>
+          <option value="project">Project</option>
         </select>
       </label>
     </div>
