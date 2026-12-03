@@ -6,7 +6,7 @@ import { authContextFor } from '@/auth/session';
 import { can } from '@/auth/permissions';
 import { prisma } from '@/lib/prisma';
 import { env } from '@/lib/env';
-import { latestBrief, latestCast, roundtableHistory } from '@/roundtable/service';
+import { DEFAULT_CATEGORIES, DEFAULT_QUESTION, latestBrief, latestCast, roundtableHistory } from '@/roundtable/service';
 import type { RoundtableSummary } from '@/roundtable/schemas';
 import { fmtDateTime, TZ_LABEL } from '@/lib/time';
 import type { CastProfile } from '@/roundtable/engine';
@@ -68,7 +68,11 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const stale = rt && cast && rt.cohortId !== cast.id;
   // "Edit" on an earlier roundtable opens the start form pre-filled with it, to change and run as new.
   const editRt = typeof search.editRoundtable === 'string' ? history.find((r) => r.id === search.editRoundtable) ?? null : null;
-  const rtEdit = editRt ? { question: editRt.question, categories: editRt.categories, mode: ((editRt.selection as { mode?: string } | null)?.mode === 'all' ? 'all' : 'auto') as 'auto' | 'all' } : null;
+  // The start form begins from the brief's question and categories (or the roundtable being edited);
+  // either can be changed to start a new discussion beyond the brief.
+  const rtInitial = editRt
+    ? { question: editRt.question, categories: editRt.categories, mode: ((editRt.selection as { mode?: string } | null)?.mode === 'all' ? 'all' : 'auto') as 'auto' | 'all' }
+    : { question: brief?.researchQuestion ?? DEFAULT_QUESTION.en, categories: (brief?.categories.length ?? 0) >= 2 ? brief!.categories : DEFAULT_CATEGORIES.en, mode: 'auto' as const };
 
   // ── Hypothesis tests: debates on the roundtable's panel, and earlier debates run on their own ──
   const debateOn = (await projectModules(projectId)).has('debate');
@@ -135,9 +139,9 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
             ) : (
               <>
                 <p className="text-sm text-ink">{`Up to ${panelSize} approved personas will answer, then a strategist writes the takeaways.`}</p>
-                {rt && <p className="text-xs text-ink-subtle">A new roundtable uses the question and categories saved in the Brief. Earlier roundtables are kept below.</p>}
+                {rt && <p className="text-xs text-ink-subtle">Start a new roundtable on the brief&rsquo;s question or a new one of your own. Earlier roundtables are kept below.</p>}
                 {isMock && <p className="text-xs text-warn">The mock model provider is configured: answers will be placeholders.</p>}
-                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''} edit={rtEdit} key={editRt?.id ?? 'new'} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
+                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''} initial={rtInitial} editing={Boolean(editRt)} key={editRt?.id ?? `new-${rt?.id ?? ''}`} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
               </>
             )}
           </div>
