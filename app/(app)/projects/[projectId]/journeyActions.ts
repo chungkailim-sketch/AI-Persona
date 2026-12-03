@@ -120,7 +120,7 @@ export async function startRoundtableAction(_prev: FormState, formData: FormData
     const user = await requireUserApi();
     // An edited roundtable carries its own question and categories; otherwise the brief's are used.
     const categories = formData.has('categories') ? String(formData.get('categories') ?? '').split('\n') : null;
-    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto', String(formData.get('hypothesis') ?? ''), {
+    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto', null, {
       question: formData.has('question') ? String(formData.get('question') ?? '') : null,
       categories,
     });

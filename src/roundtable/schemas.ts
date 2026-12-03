@@ -99,6 +99,8 @@ export const RoundtableSummary = z
       (v) => (v && typeof v === 'object' ? v : {}),
       z.object({ potential: strings(4, 400), entry: strings(4, 400), strategy: strings(4, 400) }),
     ),
+    /** Falsifiable claims the results suggest but do not settle: what to test next in a debate. */
+    hypotheses: strings(3, 300),
   })
   .refine((r) => r.consensus.length > 0 || r.takeaways.length > 0, { message: 'Empty summary.' });
 export type RoundtableSummary = z.infer<typeof RoundtableSummary>;

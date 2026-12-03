@@ -94,9 +94,10 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByText(/Placeholder interview answer/)).toBeVisible({ timeout: 30_000 });
   await shot(page, '3b-interview');
 
-  // 4 Roundtable & debate: the eight approved personas answer and take a position on the hypothesis.
+  // 4 Roundtable. Step 1, ask the panel: the eight approved personas answer the question (no hypothesis here).
   await goAndHydrate(page, `/projects/${id}/simulate`);
-  await page.getByLabel('Hypothesis to test (optional)').fill('Higher-income personas are the most open to Chinese brands');
+  await expect(page.getByText('Step 1 · Ask the panel')).toBeVisible();
+  await expect(page.getByLabel('Hypothesis to test (optional)')).toHaveCount(0);
   await page.getByRole('radio', { name: /Every persona/ }).check();
   await page.getByRole('button', { name: 'Start the roundtable' }).click();
   // Once finished, it joins the roundtable list with its key takeaways, latest first.
@@ -106,17 +107,21 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(latest.getByText('Key takeaways')).toBeVisible();
   await expect(page.getByText('Roundtable complete')).toHaveCount(0);
   await openAll(page);
-  await expect(page.getByText('Positions on the hypothesis, given alone:')).toBeVisible();
   await shot(page, '4-roundtable');
 
-  // Test the hypothesis on the panel: half of it argues, opening with its roundtable positions.
-  await page.getByRole('button', { name: 'Run the swarm debate' }).click();
+  // Step 2, test a hypothesis the roundtable suggests: "Test this" pre-fills the one field.
+  await expect(latest.getByText('Hypotheses to test next')).toBeVisible();
+  await latest.getByRole('link', { name: 'Test this →' }).first().click();
+  await expect(page.getByLabel('Hypothesis to test')).toHaveValue(/Premium-tier personas are more open/);
+  await expect(page.getByLabel('Topic or motion to debate')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Test the hypothesis' }).click();
   await expect(page).toHaveURL(/debate=/, { timeout: 30_000 });
   await expect(page.locator('[data-debate-status="COMPLETED"]')).toBeVisible({ timeout: 120_000 });
   await openAll(page);
   await expect(page.getByText('4 of 8 approved personas argue — the half most relevant to the hypothesis')).toBeVisible();
-  await expect(page.getByText('from the roundtable').first()).toBeVisible();
   await expect(page.getByText('Hypothesis tests on this roundtable')).toBeVisible();
+  // The verdict is listed under the roundtable it came from.
+  await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Hypothesis tests', { exact: true })).toBeVisible();
   await shot(page, '4b-debate');
 
   // Both languages: the roundtable's answers are translated once, and the switch shows them.

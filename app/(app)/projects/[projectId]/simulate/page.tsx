@@ -82,8 +82,20 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const debateOn = (await projectModules(projectId)).has('debate');
   const canDebate = can(ctx, 'simulation.run', projectId);
   const allDebates = debateOn ? await listDebates(user, projectId) : [];
-  const completedRt = history.find((r) => r.status === 'COMPLETED') ?? null;
+  // The roundtable a hypothesis is tested on: one chosen with "Test this", else the latest finished.
+  const latestDone = history.find((r) => r.status === 'COMPLETED') ?? null;
+  const chosenRt = typeof search.test === 'string' ? history.find((r) => r.id === search.test && r.status === 'COMPLETED') ?? null : null;
+  const completedRt = chosenRt ?? latestDone;
   const onThis = allDebates.filter((d) => completedRt && d.roundtableId === completedRt.id);
+  const VERDICT: Record<string, { label: string; cls: string }> = {
+    supported: { label: 'Supported', cls: 'border-ok/40 bg-ok-soft text-ok' },
+    not_supported: { label: 'Not supported', cls: 'border-danger/40 bg-danger-soft text-danger' },
+    mixed: { label: 'Mixed', cls: 'border-warn/40 bg-warn-soft text-warn' },
+  };
+  const verdictOf = (d: (typeof allDebates)[number]) => ((d.conclusion ?? null) as { verdict?: { answer?: string } | null } | null)?.verdict?.answer ?? null;
+  const suggestionsOf = (r: (typeof history)[number]) => ((r.summary ?? null) as { hypotheses?: string[] } | null)?.hypotheses ?? [];
+  const testHref = (rtId: string, h: string) => `/projects/${projectId}/simulate?test=${rtId}&h=${encodeURIComponent(h)}#debate`;
+  const canTest = (r: (typeof history)[number]) => debateOn && canDebate && castReady && r.status === 'COMPLETED' && r.cohortId === cast?.id;
   const otherDebates = allDebates.filter((d) => !onThis.includes(d));
   const testsPer = new Map<string, number>();
   for (const d of allDebates) if (d.roundtableId) testsPer.set(d.roundtableId, (testsPer.get(d.roundtableId) ?? 0) + 1);
@@ -98,8 +110,10 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
     suggestedSwarm(projectId),
     brief ? prisma.hypothesis.findMany({ where: { briefId: brief.id }, select: { statement: true }, orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
   ]);
-  const hypothesisOptions = [...new Set([swarm?.hypothesis, ...briefHypotheses.map((h) => h.statement)].filter((h): h is string => Boolean(h && h.trim())))];
-  const testSetup = editing ?? (completedRt ? { topic: completedRt.question, hypothesis: completedRt.hypothesis ?? hypothesisOptions[0] ?? '', focusSegments: swarm?.focusSegments ?? [], rounds: swarm?.rounds ?? 2 } : null);
+  // Suggestions: what the roundtable proposes testing first, then the brief's hypotheses.
+  const hypothesisOptions = [...new Set([...(completedRt ? suggestionsOf(completedRt) : []), swarm?.hypothesis, ...briefHypotheses.map((h) => h.statement)].filter((h): h is string => Boolean(h && h.trim())))];
+  const pickedHypothesis = typeof search.h === 'string' ? search.h.slice(0, 1000) : null;
+  const testSetup = editing ?? (completedRt ? { topic: completedRt.question, hypothesis: pickedHypothesis ?? hypothesisOptions[0] ?? '', focusSegments: swarm?.focusSegments ?? [], rounds: swarm?.rounds ?? 2 } : null);
 
   // ── Both languages: stored translations of the roundtable and the debate shown ──
   const rtLang = rt?.status === 'COMPLETED' ? await translationsFor({ kind: 'roundtable', id: rt.id }, rt.language) : null;
@@ -113,7 +127,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl">Roundtable</h1>
-          <p className="mt-1 max-w-prose text-sm text-ink-muted">Every approved persona answers the question alone, scores each category from 0 to 100 and takes a position on the hypothesis. Then test the hypothesis as a debate among the half of the panel most relevant to it.</p>
+          <p className="mt-1 max-w-prose text-sm text-ink-muted">Step 1: every approved persona answers the question alone and scores each category from 0 to 100. Step 2: test the hypotheses it raises, each as a debate among the half of the panel most relevant to it.</p>
         </div>
         <Link href={`/projects/${projectId}/advanced/simulate` as Route} className="text-sm text-link underline-offset-2 hover:underline">
           Advanced simulation tools →
@@ -131,8 +145,6 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
             <StartRoundtableButton
               projectId={projectId}
               label={rt ? 'Run a new roundtable' : 'Start the roundtable'}
-              hypotheses={hypothesisOptions}
-              defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''}
               initial={rtInitial}
               editing={Boolean(editRt)}
               key={editRt?.id ?? `new-${rt?.id ?? ''}`}
@@ -149,7 +161,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
           </>
         ) : (
           <>
-            <p className="eyebrow">The question</p>
+            <p className="eyebrow">Step 1 · Ask the panel</p>
             <p className="mt-1 text-lg font-semibold text-ink">{rt?.question ?? brief?.researchQuestion ?? '—'}</p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {(rt?.categories ?? brief?.categories ?? []).map((c) => (
@@ -240,7 +252,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
       )}
 
       {listed.length > 0 && (
-        <Collapsible title=<>Earlier roundtables</> open={Boolean(latestListed)}>
+        <Collapsible title=<>Roundtables</> open={Boolean(latestListed)}>
           <section aria-labelledby="rt-history" className="flex max-w-3xl flex-col gap-2">
             {listed.map((r) => {
               const summary = r.summary as unknown as RoundtableSummary | null;
@@ -317,6 +329,43 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                     </ul>
                   </div>
                 </details>
+                {(suggestionsOf(r).length > 0 || allDebates.some((d) => d.roundtableId === r.id)) && (
+                  <div className="flex flex-col gap-2 border-t border-line px-5 py-3">
+                    {suggestionsOf(r).length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypotheses to test next</p>
+                        <ul className="mt-1 flex flex-col gap-1">
+                          {suggestionsOf(r).map((h) => (
+                            <li key={h} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-ink">
+                              <span className="min-w-0 flex-1">{h}</span>
+                              {canTest(r) && <Link href={testHref(r.id, h) as Route} className="shrink-0 text-xs font-semibold text-link hover:underline">Test this →</Link>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {allDebates.some((d) => d.roundtableId === r.id) && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypothesis tests</p>
+                        <ul className="mt-1 flex flex-col gap-1">
+                          {allDebates.filter((d) => d.roundtableId === r.id).map((d) => {
+                            const v = verdictOf(d);
+                            return (
+                              <li key={d.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                                {v && VERDICT[v] ? (
+                                  <span className={`rounded-sm border px-1.5 py-px text-[11px] font-medium ${VERDICT[v].cls}`}>{VERDICT[v].label}</span>
+                                ) : (
+                                  <span className="rounded-sm border border-line px-1.5 py-px text-[11px] text-ink-subtle">{d.status.toLowerCase()}</span>
+                                )}
+                                <Link href={`/projects/${projectId}/simulate?debate=${d.id}#debate` as Route} className="min-w-0 flex-1 text-ink hover:text-link hover:underline">{d.hypothesis || d.topic}</Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <RoundtableRecordActions projectId={projectId} roundtableId={r.id} status={r.status} canManage={canRun} />
                 </div>
               );
@@ -327,10 +376,10 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
 
 
       {debateOn && (castReady || allDebates.length > 0) && (
-        <Collapsible title=<>Test a hypothesis — agent swarm debate</> open={Boolean(search.debate || search.edit) || debateRunning}>
+        <Collapsible title=<>Step 2 · Test a hypothesis</> note="agent swarm debate" open={Boolean(search.debate || search.edit || search.test) || debateRunning}>
           <section aria-labelledby="debate-heading" id="debate" className="scroll-mt-48">
             <p className="max-w-prose text-xs text-ink-subtle">
-              The half of the panel most relevant to the hypothesis argues it as a crew of agents, with a moderator, an evidence analyst, a devil&rsquo;s advocate and a judge. On the roundtable&rsquo;s own hypothesis, each persona opens with the position it gave in the roundtable, alone, and argues from the same evidence. Test as many hypotheses on the panel as you need.
+              Test a claim the roundtable raised: pick one of its suggested hypotheses or write your own. The half of the panel most relevant to it argues it as a crew of agents, with a moderator, an evidence analyst, a devil&rsquo;s advocate and a judge, and the verdict is listed under the roundtable. Test as many hypotheses as you need.
             </p>
             <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
               <div className="flex flex-col gap-4">
@@ -350,7 +399,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                       returnTo="journey"
                       roundtableId={editRow?.roundtableId ?? completedRt.id}
                       replaceDebateId={replacing}
-                      key={editing ? `edit-${search.edit}` : `new-${completedRt.id}`}
+                      variant="test"
+                      key={editing ? `edit-${search.edit}` : `new-${completedRt.id}-${pickedHypothesis ?? ''}`}
                     />
                   )}
                 </div>

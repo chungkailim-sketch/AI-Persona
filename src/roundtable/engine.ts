@@ -63,8 +63,11 @@ export async function roundtableEvidence(projectId: string, question: string, ca
 
 const EVIDENCE_CHARS = 9000;
 
-/** 2.0.0: personas see the survey evidence items (as the debate does) and take a stance on the hypothesis. */
-export const ROUNDTABLE_PROMPT_VERSION = '2.0.0';
+/**
+ * 2.0.0: personas see the survey evidence items (as the debate does) and take a stance on the hypothesis.
+ * 2.1.0: the summary proposes hypotheses to test next in a debate.
+ */
+export const ROUNDTABLE_PROMPT_VERSION = '2.1.0';
 
 export type Lang = 'en' | 'zh';
 
@@ -500,9 +503,12 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
             'Write: a one-sentence consensus line; three to five key takeaways; a communications recommendation (a headline, up to',
             'four strategic pillars, and one message with channels for each market); and a short market reading (what the',
             'potential, the entry barriers and the entry strategy look like across markets).',
+            'Then propose two or three hypotheses worth testing next in a structured debate: each one falsifiable claim, one',
+            'sentence, about a named segment, market or category, that the results above suggest but do not settle',
+            '(e.g. "Price-led personas in Thailand will not try a Chinese foldable even at a lower price").',
             '',
             'Respond with JSON: { "consensus": string, "takeaways": string[], "comms": { "headline": string, "pillars": [{ "title": string, "detail": string }], ' +
-              '"byMarket": [{ "market": string, "message": string, "channels": string[] }] }, "marketReading": { "potential": string[], "entry": string[], "strategy": string[] } }',
+              '"byMarket": [{ "market": string, "message": string, "channels": string[] }] }, "marketReading": { "potential": string[], "entry": string[], "strategy": string[] }, "hypotheses": string[] }',
           ]
             .filter(Boolean)
             .join('\n'),

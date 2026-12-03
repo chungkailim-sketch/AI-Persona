@@ -66,6 +66,7 @@ export async function requestDebate(user: SessionUser, projectId: string, input:
     if (approved < 2) problems.push('The cohort needs at least two approved personas. Approve it first.');
   }
   let language: 'en' | 'zh' = input.language === 'zh' ? 'zh' : 'en';
+  if (input.roundtableId && (!hypothesis || hypothesis.length < 10)) problems.push('Enter the hypothesis to test, as one claim of at least a sentence.');
   if (input.roundtableId) {
     const rt = await prisma.roundtable.findFirst({ where: { id: input.roundtableId, projectId }, select: { status: true, cohortId: true, language: true } });
     if (!rt) problems.push('That roundtable is not part of this project.');
@@ -150,7 +151,7 @@ export async function listDebates(user: SessionUser, projectId: string) {
     where: { projectId },
     orderBy: { createdAt: 'desc' },
     take: 30,
-    select: { id: true, topic: true, hypothesis: true, status: true, phase: true, createdAt: true, isMock: true, cohortId: true, roundtableId: true, language: true, cohort: { select: { name: true } } },
+    select: { id: true, topic: true, hypothesis: true, status: true, phase: true, createdAt: true, isMock: true, cohortId: true, roundtableId: true, language: true, conclusion: true, cohort: { select: { name: true } } },
   });
 }
 
