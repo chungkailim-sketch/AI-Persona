@@ -3371,4 +3371,6 @@ export const ZH: Record<string, string> = {
   "Add a category": "添加品类",
   "Remove {}": "移除 {}",
   "Last roundtable:": "上一轮圆桌讨论：",
+  "Latest": "最新",
+  "Open for every answer": "展开查看全部回答",
 };

@@ -51,7 +51,10 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
 
   const [brief, cast, history] = await Promise.all([latestBrief(projectId), latestCast(projectId), roundtableHistory(projectId)]);
   const rt = history[0] ?? null;
-  const earlier = history.slice(1);
+  // Every finished roundtable is listed with its takeaways, the latest first; only one still under way
+  // (or one that stopped) is shown on its own, with its progress.
+  const listed = history.filter((r) => r.status === 'COMPLETED' || r !== rt);
+  const latestListed = rt?.status === 'COMPLETED' ? rt.id : null;
   const canRun = can(ctx, 'simulation.run', projectId) && (await projectModules(projectId)).has('roundtable');
   const roundtableOn = (await projectModules(projectId)).has('roundtable');
   const panelSize = (cast?.personas ?? []).filter((p) => onPanel(p.versions[0])).length;
@@ -198,9 +201,9 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
         </details>
       )}
 
-      {rt && (
-        // Open while the personas answer; collapsed once the roundtable has finished.
-        <Collapsible open={running} className="max-w-3xl" title={running ? (rt.phase === 'SUMMARY' ? 'Writing the takeaways…' : 'Personas answering…') : rt.status === 'COMPLETED' ? 'Roundtable complete' : 'Roundtable stopped'} note={`${rt.answers.length} of ${rt.total} answered`}>
+      {rt && rt.status !== 'COMPLETED' && (
+        // While the personas answer, or when the roundtable stopped; a finished one joins the list below.
+        <Collapsible open={running} className="max-w-3xl" title={running ? (rt.phase === 'SUMMARY' ? 'Writing the takeaways…' : 'Personas answering…') : 'Roundtable stopped'} note={`${rt.answers.length} of ${rt.total} answered`}>
         <section aria-live="polite">
           <div className="px-4 py-3">
             <div className="h-1.5 overflow-hidden rounded-full bg-track">
@@ -231,32 +234,25 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                 );
               })}
             </ul>
-            {rt.hypothesis && rt.status === 'COMPLETED' && (
-              <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-                <span>Positions on the hypothesis, given alone:</span>
-                {(['support', 'oppose', 'undecided'] as const).map((k) => (
-                  <span key={k} className={`rounded-sm border px-1.5 py-px font-medium ${STANCE_CLS[k]}`}>{STANCE_LABEL[k]} {rt.answers.filter((a) => a.stance === k).length}</span>
-                ))}
-              </p>
-            )}
           </div>
         </section>
         </Collapsible>
       )}
 
-      {earlier.length > 0 && (
-        <Collapsible title=<>Earlier roundtables</>>
+      {listed.length > 0 && (
+        <Collapsible title=<>Earlier roundtables</> open={Boolean(latestListed)}>
           <section aria-labelledby="rt-history" className="flex max-w-3xl flex-col gap-2">
-            {earlier.map((r) => {
+            {listed.map((r) => {
               const summary = r.summary as unknown as RoundtableSummary | null;
               const ok = r.answers.filter((a) => a.ok);
               const avg = ok.length ? Math.round(ok.reduce((t, a) => t + (a.overall ?? 0), 0) / ok.length) : null;
               const rows = [...r.answers].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0));
               return (
-                <div key={r.id} className="panel">
-                <details>
+                <div key={r.id} className="panel" data-roundtable-entry={r.id === latestListed ? 'latest' : 'earlier'}>
+                <details open={r.id === latestListed} className="group">
                   <summary className="flex cursor-pointer flex-col gap-0.5 px-5 py-3">
                     <span className="text-xs text-ink-subtle">
+                      {r.id === latestListed && <span className="mr-1.5 rounded-sm border border-brand/40 bg-brand-soft px-1.5 py-px font-medium text-brand">Latest</span>}
                       {fmtDateTime(r.createdAt)} {TZ_LABEL}
                       {' · '}
                       {r.status === 'COMPLETED' ? 'Completed' : r.status === 'FAILED' ? 'Failed' : 'Stopped'}
@@ -267,6 +263,15 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                     </span>
                     <span className="text-sm font-semibold text-ink">{r.question}</span>
                     {summary?.consensus && <span className="text-sm text-ink-muted">{summary.consensus}</span>}
+                    {summary && summary.takeaways.length > 0 && (
+                      <span className="mt-1.5 block">
+                        <span className="block text-xs font-semibold uppercase tracking-wide text-ink-muted">Key takeaways</span>
+                        <span className="mt-1 flex flex-col gap-0.5 text-sm text-ink">
+                          {summary.takeaways.map((t) => <span key={t} className="flex gap-2"><span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink-subtle" />{t}</span>)}
+                        </span>
+                      </span>
+                    )}
+                    <span className="mt-1 text-xs text-link group-open:hidden">Open for every answer</span>
                   </summary>
                   <div className="flex flex-col gap-4 border-t border-line px-5 py-4">
                     <ul className="flex flex-wrap gap-1.5">
@@ -274,12 +279,15 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                         <li key={c} className="rounded-sm border border-line bg-bg px-2 py-0.5 text-xs text-ink-muted">{c}</li>
                       ))}
                     </ul>
-                    {summary && summary.takeaways.length > 0 && (
-                      <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Key takeaways</h3>
-                        <ul className="mt-1 list-disc pl-5 text-sm text-ink">
-                          {summary.takeaways.map((t) => <li key={t}>{t}</li>)}
-                        </ul>
+                    {r.hypothesis && (
+                      <div className="flex flex-col gap-1">
+                        <p className="text-sm text-ink-muted"><span className="font-semibold text-ink">Hypothesis: </span>{r.hypothesis}</p>
+                        <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                          <span>Positions on the hypothesis, given alone:</span>
+                          {(['support', 'oppose', 'undecided'] as const).map((k) => (
+                            <span key={k} className={`rounded-sm border px-1.5 py-px font-medium ${STANCE_CLS[k]}`}>{STANCE_LABEL[k]} {r.answers.filter((a) => a.stance === k).length}</span>
+                          ))}
+                        </p>
                       </div>
                     )}
                     {r.failureReason && <p className="text-sm text-warn">{r.failureReason}</p>}
@@ -295,6 +303,12 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                                 {p?.name ?? 'Persona'} <span className="font-normal text-ink-subtle">· {a.market}</span>
                               </p>
                               {a.ok ? <p className="text-sm text-ink-muted">“{a.quote}”</p> : <p className="text-sm text-warn">No usable answer.</p>}
+                              {a.stance && a.argument && (
+                                <p className="mt-1 text-xs text-ink-subtle">
+                                  <span className={`mr-1.5 rounded-sm border px-1.5 py-px font-medium ${STANCE_CLS[a.stance] ?? ''}`}>{STANCE_LABEL[a.stance] ?? a.stance}</span>
+                                  {a.argument}
+                                </p>
+                              )}
                             </div>
                             {a.ok && <span className={`h-fit shrink-0 rounded-sm border px-2 py-0.5 text-xs font-medium ${BAND_CLS[b]}`}>{`${Math.round(a.overall ?? 0)} · ${BAND_LABEL[b]}`}</span>}
                           </li>
