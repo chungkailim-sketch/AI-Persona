@@ -127,9 +127,16 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   // A second roundtable: the first moves to Earlier roundtables, with Edit, Re-run, Download and Delete.
   // …on a new question of the team's own, beyond the brief.
   await page.locator('textarea[name="question"]').fill('Which of these would you buy from a Chinese brand online?');
+  // The categories are chips edited in place: add one, remove another.
+  await page.getByLabel('Add a category').fill('Pet supplies');
+  await page.getByLabel('Add a category').press('Enter');
+  await page.getByRole('button', { name: 'Remove Travel' }).click();
+  await expect(page.locator('input[name="categories"]')).toHaveValue(/Pet supplies/);
+  await expect(page.locator('input[name="categories"]')).not.toHaveValue(/Travel/);
   await page.getByRole('button', { name: 'Run a new roundtable' }).click();
   await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
-  await expect(page.locator('#question').getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
+  await expect(page.locator('#question textarea[name="question"]')).toHaveValue(/Chinese brand in\?/); // the form starts from the brief again
+  await expect(page.getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
   await openAll(page);
   await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
   await goAndHydrate(page, `/projects/${id}/simulate`);
@@ -141,7 +148,7 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   expect(await md.text()).toContain('## Openness by market and category');
   await page.locator('a[href*="editRoundtable="]').first().click();
   await expect(page.getByText('Editing an earlier roundtable.')).toBeVisible();
-  await expect(page.getByLabel('Categories (one per line)')).not.toBeEmpty();
+  await expect(page.locator('input[name="categories"]')).not.toHaveValue('');
 
   // 5 Report
   await goAndHydrate(page, `/projects/${id}/results`);
