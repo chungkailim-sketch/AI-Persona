@@ -27,6 +27,7 @@ import {
   requestCast,
   requestRoundtable,
   saveCastSelection,
+  requestTranslation,
   rerunRoundtable,
   deleteRoundtable,
   saveMarketInputs,
@@ -253,7 +254,11 @@ describe('simplified journey: cast and roundtable', () => {
     const ids = new Set(evidence.items.map((e) => e.id));
     expect(rt.answers.every((a) => a.evidenceIds.every((id) => ids.has(id)))).toBe(true);
 
-    // The other language: queued on completion, translated once, and then complete.
+    // Nothing is translated until someone asks: the roundtable stays in the language it was asked in.
+    expect(rt.language).toBe('en');
+    expect(await db.job.count({ where: { kind: 'content_translate' } })).toBe(0);
+    expect((await translationsFor({ kind: 'roundtable', id: roundtableId }, 'en')).entries).toEqual({});
+    await requestTranslation(owner, projectId, 'roundtable', roundtableId);
     const tJob = await db.job.findFirstOrThrow({ where: { kind: 'content_translate' } });
     expect(tJob.input).toMatchObject({ kind: 'roundtable', id: roundtableId, target: 'zh' });
     expect((await executeContentTranslation(tJob.input as never)).translated).toBeGreaterThan(0);
@@ -278,6 +283,7 @@ describe('simplified journey: cast and roundtable', () => {
     expect(openings).toHaveLength(2);
     expect(openings.every((t) => (t.content as { fromRoundtable?: boolean }).fromRoundtable === true)).toBe(true);
     expect(await db.modelCall.count({ where: { debateId, stage: 'DEBATE_OPENING' } })).toBe(0);
+    expect(await db.job.count({ where: { kind: 'content_translate', input: { path: ['id'], equals: debateId } } })).toBe(0);
     expect(debate.evidence).toMatchObject({ items: evidence.items });
 
     // The communications report counts the roundtable's 0–100 scores in bands.
