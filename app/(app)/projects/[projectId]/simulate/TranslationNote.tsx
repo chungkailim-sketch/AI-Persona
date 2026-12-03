@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { translateContentAction } from '../journeyActions';
-import { FormMessages, SubmitButton } from '@/ui/forms';
+import { FormMessages } from '@/ui/forms';
 import { ContentTranslations } from '@/ui/i18n/ContentTranslations';
 import type { FormState } from '../actions';
 
@@ -10,8 +10,9 @@ const empty: FormState = {};
 const LABEL = { en: 'English', zh: '中文' } as const;
 
 /**
- * The other language of a roundtable or debate: registers the stored translation with the language
- * switch, and says when part of it is still being prepared (with a button to try again).
+ * The other language of a roundtable or debate. Results are shown in the language they were asked in
+ * and are translated only when someone asks, with this button (translation spends model budget). A
+ * stored translation is registered with the language switch, so it then shows in either language.
  */
 export function TranslationNote({
   projectId,
@@ -43,8 +44,18 @@ export function TranslationNote({
           <input type="hidden" name="projectId" value={projectId} />
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={id} />
-          <span>{pending ? `${LABEL[target]} translation pending…` : `${LABEL[target]} translation incomplete (${missing})`}</span>
-          {!pending && canRun && <SubmitButton pendingLabel="Queuing…">{`Translate into ${LABEL[target]}`}</SubmitButton>}
+          {pending ? (
+            <span>{`Translating into ${LABEL[target]}…`}</span>
+          ) : Object.keys(entries).length > 0 ? (
+            <span>{`${LABEL[target]} translation incomplete (${missing})`}</span>
+          ) : (
+            <span>Shown in the language it was asked in.</span>
+          )}
+          {!pending && canRun && (
+            <button type="submit" className="rounded-full border border-line px-3 py-1 text-xs font-medium text-link hover:bg-surface">
+              {`Translate into ${LABEL[target]}`}
+            </button>
+          )}
           <FormMessages state={state} />
         </form>
       )}

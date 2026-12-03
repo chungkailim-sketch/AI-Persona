@@ -13,6 +13,7 @@ import { AuthorizationError } from '@/auth/guard';
 import { enqueue } from '@/queue/queue';
 import { recordAudit } from '@/lib/audit';
 import { onPanel } from '@/roundtable/panel';
+import { inputLanguage } from '@/lib/language';
 
 export class DebateRequestRefused extends Error {
   constructor(readonly problems: string[]) {
@@ -30,7 +31,7 @@ export interface DebateRequest {
   contextRunId?: string | null;
   /** Continue this roundtable: same panel, and on the same hypothesis its answers open the debate. */
   roundtableId?: string | null;
-  /** The language the agents argue in; a debate continuing a roundtable takes the roundtable's. */
+  /** The interface language: used only when the language the hypothesis was typed in cannot be told. */
   language?: 'en' | 'zh';
   /**
    * Edit a debate that is under way (or was stopped) in place: the same entry is reset and run
@@ -65,14 +66,14 @@ export async function requestDebate(user: SessionUser, projectId: string, input:
     const approved = cohort.personas.filter((p) => onPanel(p.versions[0])).length;
     if (approved < 2) problems.push('The cohort needs at least two approved personas. Approve it first.');
   }
-  let language: 'en' | 'zh' = input.language === 'zh' ? 'zh' : 'en';
+  // Written in the language the hypothesis (or topic) was typed in; the interface language decides only when it cannot tell.
+  const language = inputLanguage(hypothesis || topic, input.language === 'zh' ? 'zh' : 'en');
   if (input.roundtableId && (!hypothesis || hypothesis.length < 10)) problems.push('Enter the hypothesis to test, as one claim of at least a sentence.');
   if (input.roundtableId) {
     const rt = await prisma.roundtable.findFirst({ where: { id: input.roundtableId, projectId }, select: { status: true, cohortId: true, language: true } });
     if (!rt) problems.push('That roundtable is not part of this project.');
     else if (rt.status !== 'COMPLETED') problems.push('Wait for the roundtable to complete first.');
     else if (rt.cohortId !== input.cohortId) problems.push('The roundtable was run on another set of personas.');
-    else language = rt.language === 'zh' ? 'zh' : 'en';
   }
   if (input.contextRunId) {
     const run = await prisma.run.findFirst({ where: { id: input.contextRunId, projectId }, select: { id: true } });

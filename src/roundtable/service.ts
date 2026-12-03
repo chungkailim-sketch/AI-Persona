@@ -15,6 +15,7 @@ import { approveCohort } from '@/server/personas';
 import { PILLARS, type Pillar } from './marketIndex';
 import type { Lang } from './engine';
 import { MIN_PANEL, onPanel } from './panel';
+import { inputLanguage } from '@/lib/language';
 import { requestContentTranslation } from './contentLocale';
 
 export const DEFAULT_QUESTION: Record<Lang, string> = {
@@ -274,7 +275,8 @@ export async function requestRoundtable(
       categories: brief!.categories,
       context: brief!.businessContext,
       hypothesis,
-      language: lang,
+      // Results are written in the language the question was asked in; the interface language decides only when it cannot tell.
+      language: inputLanguage(brief!.researchQuestion, lang),
       seed: randomInt(1, 2_000_000_000),
       total: panelOf(cast!.personas).length,
       selection: { mode, panel: panelOf(cast!.personas).map((p) => p.id) } as object,

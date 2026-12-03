@@ -25,7 +25,6 @@ import { buildCastSeeds, type CastSeed, type CastStat } from '@/server/castBuild
 import { CastIdentity, RoundtableAnswerShape, RoundtableSummary } from './schemas';
 import { band } from './marketIndex';
 import { selectPersonas, type Selection } from './selection';
-import { requestContentTranslation } from './contentLocale';
 import { gatherDebateEvidence, DebateRefused } from '@/debate/sources';
 import { renderComparison, renderEvidenceItems, type EvidenceItem, type SegmentComparison } from '@/debate/evidence';
 
@@ -535,8 +534,6 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
         completedAt: new Date(),
       },
     });
-    // The other language, translated once on the worker; a failure here never fails the roundtable.
-    await requestContentTranslation({ kind: 'roundtable', id: roundtableId }, rt.language).catch(() => undefined);
     return { roundtableId, status: 'COMPLETED' };
   } catch (e) {
     const reason = e instanceof RoundtableFailed ? e.message : e instanceof Error ? `The roundtable stopped: ${e.message}` : 'The roundtable stopped.';

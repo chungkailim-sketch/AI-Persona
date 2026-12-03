@@ -23,7 +23,6 @@ import type { DebateAgent } from './crew';
 import { renderEvidenceItems, type EvidenceItem } from './evidence';
 import { gatherDebateEvidence } from './sources';
 import { band } from '@/roundtable/marketIndex';
-import { requestContentTranslation } from '@/roundtable/contentLocale';
 import { describeFailure } from './engine';
 import { assessUsability } from '@/ingest/pipeline';
 import { buildEvidenceContext } from '@/model/context';
@@ -603,7 +602,6 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
       where: { id: artifactId },
       data: { status: 'COMPLETED', content: content as object, evidence: (evidence ?? undefined) as object | undefined, spendUsd: spend, completedAt: new Date() },
     });
-    await requestContentTranslation({ kind: 'debate', id: artifact.debateId }, l.debate.language).catch(() => undefined);
     return { artifactId, status: 'COMPLETED' };
   } catch (e) {
     const reason = e instanceof InsightFailed ? e.message : describeFailure(e).replace('The debate stopped', 'This stopped');

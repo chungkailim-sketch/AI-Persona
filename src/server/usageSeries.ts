@@ -12,12 +12,20 @@ import { APP_TIME_ZONE } from '@/lib/time';
 
 export const GRANULARITIES = ['day', 'week', 'month'] as const;
 export type Granularity = (typeof GRANULARITIES)[number];
-export const DIMENSIONS = ['provider', 'model', 'stage'] as const;
+export const DIMENSIONS = ['provider', 'model', 'stage', 'project'] as const;
 export type Dimension = (typeof DIMENSIONS)[number];
 
 /** How far back each view looks: 30 days, 12 weeks, 12 months (including the current one). */
 export const SPAN: Record<Granularity, number> = { day: 30, week: 12, month: 12 };
-const COLUMN: Record<Dimension, Prisma.Sql> = { provider: Prisma.raw('"provider"'), model: Prisma.raw('"modelId"'), stage: Prisma.raw('"stage"') };
+// A call belongs to a project through whatever it was made for: a run, debate, cast, roundtable or plan.
+const COLUMN: Record<Dimension, Prisma.Sql> = {
+  provider: Prisma.raw('mc."provider"'),
+  model: Prisma.raw('mc."modelId"'),
+  stage: Prisma.raw('mc."stage"'),
+  project: Prisma.raw(`COALESCE(r."projectId", d."projectId", c."projectId", rt."projectId", a."projectId", '')`),
+};
+/** The key for calls that belong to no project (none today, but never silently dropped). */
+export const NO_PROJECT = 'No project';
 export const MAX_SERIES = 7;
 
 export interface SpendSeries {
@@ -74,7 +82,7 @@ export async function spendSeries(granularity: Granularity, dimension: Dimension
   const step = Prisma.raw(`'1 ${granularity}'`);
   const back = Prisma.raw(`'${SPAN[granularity] - 1} ${granularity}'`);
   const tz = Prisma.raw(`'${APP_TIME_ZONE}'`);
-  const local = Prisma.sql`("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${tz})`;
+  const local = Prisma.sql`(mc."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${tz})`;
   const start = Prisma.sql`(date_trunc(${g}, now() AT TIME ZONE ${tz}) - interval ${back})`;
   const [periodRows, rows] = await Promise.all([
     prisma.$queryRaw<{ period: string }[]>`
@@ -83,13 +91,28 @@ export async function spendSeries(granularity: Granularity, dimension: Dimension
     prisma.$queryRaw<{ period: string; key: string; cost: number; calls: bigint }[]>`
       SELECT to_char(date_trunc(${g}, ${local}), 'YYYY-MM-DD') AS period, ${COLUMN[dimension]} AS key,
              SUM("costUsd")::float8 AS cost, COUNT(*) AS calls
-      FROM "ModelCall"
-      WHERE "provider" <> 'mock' AND ${local} >= ${start}
+      FROM "ModelCall" mc
+      LEFT JOIN "Run" r ON r.id = mc."runId"
+      LEFT JOIN "Debate" d ON d.id = mc."debateId"
+      LEFT JOIN "Cohort" c ON c.id = mc."cohortId"
+      LEFT JOIN "Roundtable" rt ON rt.id = mc."roundtableId"
+      LEFT JOIN "Advice" a ON a.id = mc."adviceId"
+      WHERE mc."provider" <> 'mock' AND ${local} >= ${start}
       GROUP BY 1, 2`,
   ]);
+  // Projects are grouped by id and shown by name; two projects with one name are told apart.
+  let label = (k: string) => k;
+  if (dimension === 'project') {
+    const ids = [...new Set(rows.map((r) => r.key).filter(Boolean))];
+    const projects = await prisma.project.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+    const count = new Map<string, number>();
+    for (const p of projects) count.set(p.name, (count.get(p.name) ?? 0) + 1);
+    const names = new Map(projects.map((p) => [p.id, (count.get(p.name) ?? 0) > 1 ? `${p.name} (${p.id.slice(-4)})` : p.name]));
+    label = (k: string) => (k ? names.get(k) ?? `Deleted project (${k.slice(-4)})` : NO_PROJECT);
+  }
   return buildSpendSeries(
     periodRows.map((r) => r.period),
-    rows.map((r) => ({ period: r.period, key: r.key, cost: Number(r.cost) || 0, calls: Number(r.calls) })),
+    rows.map((r) => ({ period: r.period, key: label(r.key), cost: Number(r.cost) || 0, calls: Number(r.calls) })),
     granularity,
     dimension,
   );

@@ -44,7 +44,6 @@ import {
 } from './schemas';
 import { renderComparison, renderEvidenceItems } from './evidence';
 import { chooseDebatePanel } from './panel';
-import { requestContentTranslation } from '@/roundtable/contentLocale';
 import { debatePanelSize, onPanel } from '@/roundtable/panel';
 import { segmentLine, type CastProfile, type RoundtableEvidence } from '@/roundtable/engine';
 import { DebateRefused, gatherDebateEvidence, isMissingFile, MISSING_FILES, simulationContext, type GatheredEvidence } from './sources';
@@ -737,7 +736,6 @@ export async function executeDebate(debateId: string, runKey: string | null = nu
         } as unknown as object,
       },
     });
-    await requestContentTranslation({ kind: 'debate', id: debateId }, debate.language).catch(() => undefined);
     await recordAudit({
       action: 'debate.completed',
       targetType: 'debate',

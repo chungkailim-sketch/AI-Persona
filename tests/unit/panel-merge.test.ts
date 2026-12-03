@@ -5,6 +5,7 @@ import { bandTally } from '../../src/debate/insights';
 import { sameHypothesis } from '../../src/debate/engine';
 import { proseOf } from '../../src/roundtable/contentLocale';
 import { registerEnglish, toEnglish } from '../../src/ui/i18n/translate';
+import { inputLanguage } from '../../src/lib/language';
 
 describe('the panel', () => {
   it('is the approved personas that are switched on', () => {
@@ -67,5 +68,14 @@ describe('both languages', () => {
     registerEnglish({ '我愿意尝试。': 'I would try it.' });
     expect(toEnglish(' 我愿意尝试。 ')).toBe(' I would try it. ');
     expect(toEnglish('别的')).toBeNull();
+  });
+});
+
+describe('the language results are written in', () => {
+  it('follows the language the question was typed in, falling back to the interface language', () => {
+    expect(inputLanguage('Which categories would you try?', 'zh')).toBe('en');
+    expect(inputLanguage('未来一年内，您愿意在哪些品类中尝试与 iPhone Duo 同级的中国品牌？', 'en')).toBe('zh');
+    expect(inputLanguage('2026 → 2027', 'zh')).toBe('zh');
+    expect(inputLanguage('', 'en')).toBe('en');
   });
 });

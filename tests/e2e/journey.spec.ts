@@ -124,8 +124,16 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Hypothesis tests', { exact: true })).toBeVisible();
   await shot(page, '4b-debate');
 
-  // Both languages: the roundtable's answers are translated once, and the switch shows them.
-  await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
+  // Both languages, on request only: the roundtable is shown as asked, translated when the button is pressed.
+  await goAndHydrate(page, `/projects/${id}/simulate`);
+  await openAll(page);
+  // (The mock's placeholder answers repeat between runs, so they may already be translated and stored.)
+  const translate = page.getByRole('button', { name: 'Translate into 中文' }).first();
+  if (await translate.isVisible()) {
+    await expect(page.getByText('Shown in the language it was asked in.').first()).toBeVisible();
+    await translate.click();
+    await expect(page.getByText(/Translating into/)).toHaveCount(0, { timeout: 90_000 });
+  }
   await goAndHydrate(page, `/projects/${id}/simulate`);
   await openAll(page);
   await page.locator('[data-lang-switch]').click();
@@ -148,7 +156,6 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.locator('#question textarea[name="question"]')).toHaveValue(/Chinese brand in\?/); // the form starts from the brief again
   await expect(page.getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
   await openAll(page);
-  await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
   await goAndHydrate(page, `/projects/${id}/simulate`);
   await openAll(page);
   const rtDownload = page.locator('a[href*="/roundtables/"][href$="/md"]').first();

@@ -123,7 +123,6 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
     <div className="flex flex-col gap-6">
       <WorkflowNav projectId={projectId} projectName={project.name} current="SIMULATION" />
       <RefreshWhileImporting active={running || debateRunning || Boolean(rtLang?.pending) || Boolean(debateLang?.pending)} />
-      {rtLang && rt && <TranslationNote projectId={projectId} kind="roundtable" id={rt.id} {...rtLang} canRun={canRun} />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl">Roundtable</h1>
@@ -364,6 +363,11 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                         </ul>
                       </div>
                     )}
+                  </div>
+                )}
+                {rtLang && r.id === rt?.id && (
+                  <div className="px-5 pt-1">
+                    <TranslationNote projectId={projectId} kind="roundtable" id={r.id} {...rtLang} canRun={canRun} />
                   </div>
                 )}
                 <RoundtableRecordActions projectId={projectId} roundtableId={r.id} status={r.status} canManage={canRun} />
