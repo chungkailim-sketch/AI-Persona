@@ -99,8 +99,12 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await page.getByLabel('Hypothesis to test (optional)').fill('Higher-income personas are the most open to Chinese brands');
   await page.getByRole('radio', { name: /Every persona/ }).check();
   await page.getByRole('button', { name: 'Start the roundtable' }).click();
-  await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByText('8 of 8 answered').first()).toBeVisible();
+  // Once finished, it joins the roundtable list with its key takeaways, latest first.
+  const latest = page.locator('[data-roundtable-entry="latest"]');
+  await expect(latest).toBeVisible({ timeout: 90_000 });
+  await expect(latest.getByText('8 of 8 answered')).toBeVisible();
+  await expect(latest.getByText('Key takeaways')).toBeVisible();
+  await expect(page.getByText('Roundtable complete')).toHaveCount(0);
   await openAll(page);
   await expect(page.getByText('Positions on the hypothesis, given alone:')).toBeVisible();
   await shot(page, '4-roundtable');
@@ -134,7 +138,8 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.locator('input[name="categories"]')).toHaveValue(/Pet supplies/);
   await expect(page.locator('input[name="categories"]')).not.toHaveValue(/Travel/);
   await page.getByRole('button', { name: 'Run a new roundtable' }).click();
-  await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Which of these would you buy from a Chinese brand online?')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-roundtable-entry]')).toHaveCount(2);
   await expect(page.locator('#question textarea[name="question"]')).toHaveValue(/Chinese brand in\?/); // the form starts from the brief again
   await expect(page.getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
   await openAll(page);
