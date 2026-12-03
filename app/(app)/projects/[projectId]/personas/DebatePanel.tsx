@@ -138,6 +138,7 @@ export function DebateForm({
   returnTo,
   roundtableId,
   replaceDebateId,
+  variant = 'full',
 }: {
   projectId: string;
   cohorts: { id: string; name: string; approved: number }[];
@@ -147,17 +148,60 @@ export function DebateForm({
   suggested?: { topic: string; hypothesis: string; focusSegments: string[]; rounds: number } | null;
   /** The pre-fill comes from an earlier debate being edited, not from the brief. */
   editing?: boolean;
-  /** "journey" returns to the Personas step after starting; otherwise the Advanced persona tools. */
+  /** "journey" returns to the Roundtable step after starting; otherwise the Advanced persona tools. */
   returnTo?: 'journey';
   /** Continue this roundtable: the same panel, and on its hypothesis its answers open the debate. */
   roundtableId?: string | null;
   /** Editing a debate under way (or stopped): running the form replaces that entry in place. */
   replaceDebateId?: string | null;
+  /**
+   * "test": testing a hypothesis on a roundtable's panel. The hypothesis is the one field; the
+   * roundtable's question is the debate's topic, shown as context; the rest sits under More options.
+   */
+  variant?: 'full' | 'test';
 }) {
   const [state, action] = useActionState(startDebateAction, empty);
+  const test = variant === 'test';
+  const hypothesisField = (
+    <Field
+      id="debate-hypothesis"
+      label={test ? 'Hypothesis to test' : 'Hypothesis to test (optional)'}
+      required={test}
+      hint={test ? 'One falsifiable claim the verdict must rule on. Pick a suggestion from the roundtable or write your own.' : 'A falsifiable claim the verdict must rule on. Pick one from the brief or write your own.'}
+    >
+      <TextInput
+        id="debate-hypothesis"
+        name="hypothesis"
+        list="debate-hypotheses"
+        required={test}
+        minLength={test ? 10 : undefined}
+        maxLength={1000}
+        defaultValue={suggested?.hypothesis || hypotheses[0] || undefined}
+        placeholder="e.g. 16-24s are more susceptible to AI advertising than 25-34s"
+        aria-describedby="debate-hypothesis-hint"
+      />
+      <datalist id="debate-hypotheses">
+        {hypotheses.map((h) => <option key={h} value={h} />)}
+      </datalist>
+    </Field>
+  );
+  const focusField = (
+    <Field id="debate-focus" label="Segments to compare (optional)" hint='Two segments, comma-separated. Age ranges are matched to the closest published break ("15-24" → "16-24") and the mapping is shown. Left blank, ranges in the topic are used.'>
+      <TextInput id="debate-focus" name="focusSegments" defaultValue={suggested?.focusSegments.length === 2 ? suggested.focusSegments.join(', ') : undefined} placeholder="15-24, 25-34" aria-describedby="debate-focus-hint" />
+    </Field>
+  );
+  const roundsField = (
+    <Field id="debate-rounds" label="Rebuttal rounds">
+      <Select id="debate-rounds" name="rounds" defaultValue={String(Math.min(3, Math.max(1, suggested?.rounds ?? 2)))}>
+        <option value="1">1 — quick</option>
+        <option value="2">2 — standard</option>
+        <option value="3">3 — thorough</option>
+      </Select>
+    </Field>
+  );
   return (
     <form action={action} className="flex flex-col gap-3" aria-label="Start a swarm debate">
-      {suggested?.topic && (
+      {(replaceDebateId || editing || (!test && suggested?.topic)) && (
         <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">
           {replaceDebateId ? 'Editing a debate that is under way. Running it stops the current run and restarts this same entry with the new set-up; no new debate is added.' : editing ? 'Editing an earlier debate. Change the set-up and run it; the result is saved as a new debate.' : roundtableId ? 'Pre-filled with the roundtable’s question and hypothesis. Change anything before you run it.' : 'Pre-filled from the uploaded brief. Change anything before you run it.'}
         </p>
@@ -166,57 +210,59 @@ export function DebateForm({
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       {roundtableId && <input type="hidden" name="roundtableId" value={roundtableId} />}
       {replaceDebateId && <input type="hidden" name="replaceDebateId" value={replaceDebateId} />}
-      <Field id="debate-topic" label="Topic or motion to debate" required hint="What the persona agents argue about. Phrase it as a question or a claim.">
-        <TextArea
-          id="debate-topic"
-          name="topic"
-          rows={3}
-          required
-          minLength={10}
-          maxLength={1000}
-          defaultValue={suggested?.topic || undefined}
-          placeholder="e.g. Can advertising inside AI assistants be trusted, or will it be biased towards sponsored products?"
-          aria-describedby="debate-topic-hint"
-        />
-      </Field>
-      <Field id="debate-hypothesis" label="Hypothesis to test (optional)" hint="A falsifiable claim the verdict must rule on. Pick one from the brief or write your own.">
-        <TextInput
-          id="debate-hypothesis"
-          name="hypothesis"
-          list="debate-hypotheses"
-          maxLength={1000}
-          defaultValue={suggested?.hypothesis || hypotheses[0] || undefined}
-          placeholder="e.g. 16-24s are more susceptible to AI advertising than 25-34s"
-          aria-describedby="debate-hypothesis-hint"
-        />
-        <datalist id="debate-hypotheses">
-          {hypotheses.map((h) => <option key={h} value={h} />)}
-        </datalist>
-      </Field>
-      <Field id="debate-focus" label="Segments to compare (optional)" hint='Two segments, comma-separated. Age ranges are matched to the closest published break ("15-24" → "16-24") and the mapping is shown. Left blank, ranges in the topic are used.'>
-        <TextInput id="debate-focus" name="focusSegments" defaultValue={suggested?.focusSegments.length === 2 ? suggested.focusSegments.join(', ') : undefined} placeholder="15-24, 25-34" aria-describedby="debate-focus-hint" />
-      </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="debate-cohort" label="Persona cohort" required>
-          <Select id="debate-cohort" name="cohortId" required defaultValue={cohorts[0]?.id}>
-            {cohorts.map((c) => (
-              <option key={c.id} value={c.id}>{c.name} ({c.approved} approved)</option>
-            ))}
-          </Select>
-        </Field>
-        <Field id="debate-rounds" label="Rebuttal rounds">
-          <Select id="debate-rounds" name="rounds" defaultValue={String(Math.min(3, Math.max(1, suggested?.rounds ?? 2)))}>
-            <option value="1">1 — quick</option>
-            <option value="2">2 — standard</option>
-            <option value="3">3 — thorough</option>
-          </Select>
-        </Field>
-      </div>
+      {test ? (
+        <>
+          <input type="hidden" name="topic" value={suggested?.topic ?? ''} />
+          <input type="hidden" name="cohortId" value={cohorts[0]?.id ?? ''} />
+          {suggested?.topic && (
+            <p className="text-xs text-ink-subtle">
+              <span className="font-semibold text-ink-muted">On the roundtable: </span>
+              {suggested.topic}
+            </p>
+          )}
+          {hypothesisField}
+          <details className="rounded border border-line">
+            <summary className="cursor-pointer px-3 py-1.5 text-xs font-medium text-ink-muted">More options</summary>
+            <div className="flex flex-col gap-3 border-t border-line px-3 py-3">
+              {focusField}
+              {roundsField}
+            </div>
+          </details>
+        </>
+      ) : (
+        <>
+          <Field id="debate-topic" label="Topic or motion to debate" required hint="What the persona agents argue about. Phrase it as a question or a claim.">
+            <TextArea
+              id="debate-topic"
+              name="topic"
+              rows={3}
+              required
+              minLength={10}
+              maxLength={1000}
+              defaultValue={suggested?.topic || undefined}
+              placeholder="e.g. Can advertising inside AI assistants be trusted, or will it be biased towards sponsored products?"
+              aria-describedby="debate-topic-hint"
+            />
+          </Field>
+          {hypothesisField}
+          {focusField}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field id="debate-cohort" label="Persona cohort" required>
+              <Select id="debate-cohort" name="cohortId" required defaultValue={cohorts[0]?.id}>
+                {cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name} ({c.approved} approved)</option>
+                ))}
+              </Select>
+            </Field>
+            {roundsField}
+          </div>
+        </>
+      )}
       {/* The swarm reads the latest completed simulation, if there is one, labelled as simulated. */}
       <input type="hidden" name="contextRunId" value={runs[0]?.id ?? ''} />
       <FormMessages state={state} />
       <div>
-        <SubmitButton pendingLabel="Queuing the debate…">Run the swarm debate</SubmitButton>
+        <SubmitButton pendingLabel="Queuing the debate…">{test ? 'Test the hypothesis' : 'Run the swarm debate'}</SubmitButton>
       </div>
     </form>
   );

@@ -207,6 +207,7 @@ function body(schemaName: string, rng: () => number, personaKey: string, request
           byMarket: listed(request, 'MARKETS').map((market) => ({ market, message: '[MOCK] Placeholder message.', channels: ['[MOCK] Channel'] })),
         },
         marketReading: { potential: ['[MOCK] Placeholder reading.'], entry: ['[MOCK] Placeholder reading.'], strategy: ['[MOCK] Placeholder strategy.'] },
+        hypotheses: ['[MOCK] Premium-tier personas are more open to Chinese brands than price-led ones.', '[MOCK] Personas in every market will try small appliances before phones.'],
       };
 
     case 'independent_assessment':

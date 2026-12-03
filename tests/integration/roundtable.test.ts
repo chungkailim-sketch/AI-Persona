@@ -165,7 +165,7 @@ describe('simplified journey: cast and roundtable', () => {
     await startComparison();
     expect(await db.job.count({ where: { kind: 'roundtable_compare' } })).toBe(1);
     const cmp = await executeComparison({ beforeId: roundtableId });
-    expect(cmp.promptVersions).toEqual({ before: '1.0.0', after: '2.0.0' });
+    expect(cmp.promptVersions).toEqual({ before: '1.0.0', after: '2.1.0' });
     expect(cmp.answered).toEqual({ before: 6, after: 6 });
     expect(cmp.cells).toHaveLength(2 * 8);
     expect(cmp.samples).toHaveLength(5);
@@ -242,7 +242,9 @@ describe('simplified journey: cast and roundtable', () => {
     const { roundtableId } = await requestRoundtable(owner, projectId, 'en', 'all', HYPOTHESIS);
     expect((await executeRoundtable(roundtableId)).status).toBe('COMPLETED');
     const rt = await db.roundtable.findUniqueOrThrow({ where: { id: roundtableId }, include: { answers: true } });
-    expect(rt.promptVersion).toBe('2.0.0');
+    expect(rt.promptVersion).toBe('2.1.0');
+    // The summary proposes what to test next in a debate.
+    expect((rt.summary as { hypotheses: string[] }).hypotheses.length).toBeGreaterThan(0);
     expect(rt.answers.map((a) => a.personaId).sort()).toEqual(personas.slice(0, 4).map((p) => p.id).sort());
     expect(rt.answers.every((a) => a.stance && a.argument && a.confidence !== null)).toBe(true);
     // The personas were shown the same evidence a debate argues from, and cited only items that exist.
@@ -261,6 +263,10 @@ describe('simplified journey: cast and roundtable', () => {
 
     // A debate on the same hypothesis continues the roundtable: half the panel argues, opening with
     // the positions it gave in the roundtable — no opening is asked of the model again.
+    // A hypothesis test on a roundtable needs a hypothesis.
+    await expect(requestDebate(owner, projectId, { cohortId, topic: DEFAULT_QUESTION.en, hypothesis: '', rounds: 1, roundtableId })).rejects.toMatchObject({
+      problems: [expect.stringMatching(/hypothesis to test/)],
+    });
     const { debateId } = await requestDebate(owner, projectId, { cohortId, topic: DEFAULT_QUESTION.en, hypothesis: HYPOTHESIS, rounds: 1, roundtableId });
     expect((await executeDebate(debateId)).status).toBe('COMPLETED');
     const debate = await db.debate.findUniqueOrThrow({ where: { id: debateId }, include: { turns: true } });
