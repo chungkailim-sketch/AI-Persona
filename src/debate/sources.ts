@@ -12,6 +12,12 @@ import { assessUsability } from '@/ingest/pipeline';
 import { readVersionTables } from '@/ingest/structured';
 import { buildEvidenceContext, EvidenceRefused } from '@/model/context';
 import { isLongSurveyTable } from '@/forecast/series';
+import { z } from 'zod';
+import { env } from '@/lib/env';
+import { callModel } from '@/model/client';
+import { deriveSeed } from '@/model/provider';
+import { wrapUntrusted } from '@/model/context';
+import { strings } from './insightSchemas';
 import { mentionedRanges, selectEvidence, type LongTableInput, type SelectedEvidence } from './evidence';
 
 export class DebateRefused extends Error {
@@ -39,7 +45,49 @@ export function isMissingFile(e: unknown): boolean {
 /** Columns the evidence reads. If the review excluded any of them, the table cannot be used. */
 const REQUIRED = ['statement', 'response', 'segment', 'share'];
 
-export async function gatherDebateEvidence(projectId: string, motion: string, focusRequested: string[]): Promise<GatheredEvidence> {
+/** Text the keyword search cannot read: Chinese, Japanese, Korean or Thai. */
+const NON_LATIN = /[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+const Keywords = z.object({ keywords: strings(30, 60) });
+
+/**
+ * English search terms for a motion written in another script. The evidence is chosen by matching
+ * words of the motion against the survey statements, which are in English; a Chinese question would
+ * otherwise match nothing. The model only proposes search words — which figures are shown is still
+ * decided in code, from the data.
+ */
+export async function englishSearchTerms(motion: string, owner: { roundtableId?: string; debateId?: string; seed: number }): Promise<string[]> {
+  if (!NON_LATIN.test(motion)) return [];
+  const r = await callModel({
+    ...(owner.roundtableId ? { roundtableId: owner.roundtableId } : {}),
+    ...(owner.debateId ? { debateId: owner.debateId } : {}),
+    stage: 'EVIDENCE_KEYWORDS',
+    personaKey: 'researcher',
+    system: [
+      'You turn a market-research question written in another language into English search keywords for finding the',
+      'relevant statements in an English consumer-survey databook (attitudes, purchase behaviour, brand perceptions).',
+      'Give 15 to 30 short English words or two-word phrases that such statements would contain: the products and',
+      'categories named, the behaviours and attitudes asked about (e.g. price, quality, trust, try new brands, premium,',
+      'technology, online shopping), and close synonyms. No sentences.',
+      'Reply with a single JSON object { "keywords": string[] }. No prose outside it.',
+    ].join('\n'),
+    messages: [{ role: 'user', content: wrapUntrusted('research question', motion.slice(0, 3000)) }],
+    schemaName: 'evidence_keywords',
+    schema: Keywords,
+    seed: deriveSeed(owner.seed, 'evidence_keywords'),
+    budgetCapUsd: env().AI_RUN_BUDGET_USD,
+    promptTemplate: 'evidence.keywords',
+    promptVersion: '1.0.0',
+  });
+  return r.ok && r.value ? r.value.keywords : [];
+}
+
+export async function gatherDebateEvidence(
+  projectId: string,
+  motion: string,
+  focusRequested: string[],
+  owner?: { roundtableId?: string; debateId?: string; seed: number },
+): Promise<GatheredEvidence> {
   const links = await prisma.projectDataset.findMany({
     where: { projectId, dataset: { deletedAt: null } },
     include: { dataset: { include: { versions: { orderBy: { versionNo: 'desc' }, take: 1 } } } },
@@ -107,7 +155,9 @@ export async function gatherDebateEvidence(projectId: string, motion: string, fo
   }
 
   const requested = focusRequested.length > 0 ? focusRequested : mentionedRanges(motion);
-  const selected = selectEvidence(tables, { topic: motion, focusRequested: requested });
+  const extra = owner ? await englishSearchTerms(motion, owner).catch(() => []) : [];
+  const selected = selectEvidence(tables, { topic: [motion, ...extra].join(' '), focusRequested: requested });
+  if (extra.length) selected.notes.push(`The question is not in English; it was matched to the survey statements on English search terms: ${extra.join(', ')}.`);
   return {
     sources,
     manifestHashes,

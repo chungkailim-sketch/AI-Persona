@@ -241,7 +241,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
           },
           focusMatched: [],
         }
-      : await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments);
+      : await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments, { debateId, seed: debate.seed });
     const seeded = new Map(
       continues ? rt!.answers.filter((a) => a.ok && a.stance && a.argument).map((a) => [a.personaId, a] as const) : [],
     );

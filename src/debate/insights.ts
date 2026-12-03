@@ -364,7 +364,7 @@ export async function executeInsight(artifactId: string): Promise<{ artifactId: 
       // Evidence chosen for this question, in addition to what the debate was shown. Re-labelled Q1…
       let extra: EvidenceItem[] = [];
       try {
-        const g = await gatherDebateEvidence(l.debate.projectId, `${question} ${offered.join(' ')}`, fromData ? [] : l.debate.focusSegments);
+        const g = await gatherDebateEvidence(l.debate.projectId, `${question} ${offered.join(' ')}`, fromData ? [] : l.debate.focusSegments, { debateId: l.debate.id, seed: l.debate.seed });
         extra = g.selected.items.map((e, i) => ({ ...e, id: `Q${i + 1}` }));
       } catch {
         extra = [];

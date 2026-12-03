@@ -282,4 +282,19 @@ describe('simplified journey: cast and roundtable', () => {
     expect((await executeDebate(other.debateId)).status).toBe('COMPLETED');
     expect(await db.modelCall.count({ where: { debateId: other.debateId, stage: 'DEBATE_OPENING' } })).toBe(2);
   });
+
+  it('finds the evidence for a question in Chinese, by English search terms', async () => {
+    const { owner, projectId } = await readyProject();
+    await saveStudyBrief(owner, projectId, { context: '', markets: ['Indonesia'], question: '未来一年内，您愿意在哪些品类中尝试中国品牌？', categories: DEFAULT_CATEGORIES.zh });
+    const { cohortId } = await requestCast(owner, projectId, 'zh');
+    await executeCast((await db.job.findFirstOrThrow({ where: { kind: 'cast' } })).input as never);
+    await approveCast(owner, projectId, cohortId);
+    const { roundtableId } = await requestRoundtable(owner, projectId, 'zh', 'all');
+    expect((await executeRoundtable(roundtableId)).status).toBe('COMPLETED');
+    const rt = await db.roundtable.findUniqueOrThrow({ where: { id: roundtableId } });
+    const evidence = rt.evidence as { items: { statement: string }[]; notes: string[] };
+    expect(evidence.items.length).toBeGreaterThan(0);
+    expect(evidence.notes.join(' ')).toMatch(/English search terms/);
+    expect(await db.modelCall.count({ where: { roundtableId, stage: 'EVIDENCE_KEYWORDS' } })).toBe(1);
+  });
 });
