@@ -5,6 +5,8 @@ import { can } from '@/auth/permissions';
 import { prisma } from '@/lib/prisma';
 import { loadEnv } from '@/lib/env';
 import { Collapsible } from '@/ui/Collapsible';
+import { parseDimension, parseGranularity, spendSeries } from '@/server/usageSeries';
+import { SpendChart, SpendControls } from './SpendChart';
 
 export const metadata = { title: 'Usage · Administration' };
 export const dynamic = 'force-dynamic';
@@ -20,10 +22,14 @@ export const dynamic = 'force-dynamic';
  * The cost is derived from published per-token prices. It is an estimate for planning, and the page
  * says so — the authoritative figure is the provider's own billing.
  */
-export default async function AdminUsagePage() {
+export default async function AdminUsagePage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser('/admin/usage');
   const ctx = await authContextFor(user);
   if (!can(ctx, 'admin.usage.view')) notFound();
+  const search = await props.searchParams;
+  const granularity = parseGranularity(search.view);
+  const dimension = parseDimension(search.by);
+  const overTime = await spendSeries(granularity, dimension);
 
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
@@ -97,6 +103,21 @@ export default async function AdminUsagePage() {
           deployment, and every run it produces is labelled as mock through to any export.
         </p>
       )}
+
+      <section id="spend" aria-labelledby="spend-heading" className="panel mt-6 scroll-mt-48 px-4 py-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="spend-heading" className="text-base">Spend over time</h2>
+            <p className="mt-0.5 text-xs text-ink-subtle">
+              {`Estimated spend per ${granularity === 'day' ? 'calendar day' : granularity === 'week' ? 'week (Monday start)' : 'month'}, GMT+8. Mock calls cost nothing and are left out.`}
+            </p>
+          </div>
+          <SpendControls granularity={granularity} dimension={dimension} />
+        </div>
+        <div className="mt-4">
+          <SpendChart data={overTime} />
+        </div>
+      </section>
 
       <Collapsible title=<>By provider and model</>>
         <section aria-labelledby="providers" className="mt-10">
