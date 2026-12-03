@@ -125,8 +125,11 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByText(/“\[MOCK\] Placeholder quote/).first()).toBeVisible();
 
   // A second roundtable: the first moves to Earlier roundtables, with Edit, Re-run, Download and Delete.
+  // …on a new question of the team's own, beyond the brief.
+  await page.locator('textarea[name="question"]').fill('Which of these would you buy from a Chinese brand online?');
   await page.getByRole('button', { name: 'Run a new roundtable' }).click();
   await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('#question').getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
   await openAll(page);
   await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
   await goAndHydrate(page, `/projects/${id}/simulate`);

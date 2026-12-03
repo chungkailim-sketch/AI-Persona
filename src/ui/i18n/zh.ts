@@ -3364,4 +3364,6 @@ export const ZH: Record<string, string> = {
   "roundtable": "圆桌讨论",
   "Top of section": "返回本节顶部",
   "Collapse section": "收起本节",
+  "Starts from the brief. Change it to start a new discussion beyond the brief; the brief itself stays as it is.": "默认使用简报中的问题。修改后即可开启简报之外的新一轮讨论，简报本身保持不变。",
+  "Start a new roundtable on the brief’s question or a new one of your own. Earlier roundtables are kept below.": "可就简报中的问题或您自拟的新问题开启新一轮圆桌讨论。早前的圆桌讨论保留在下方。",
 };

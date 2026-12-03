@@ -13,32 +13,34 @@ export function StartRoundtableButton({
   label,
   hypotheses = [],
   defaultHypothesis = '',
-  edit,
+  initial,
+  editing = false,
 }: {
   projectId: string;
   label: string;
   hypotheses?: string[];
   defaultHypothesis?: string;
-  /** Editing an earlier roundtable: its question and categories, to change and run as a new roundtable. */
-  edit?: { question: string; categories: string[]; mode: 'auto' | 'all' } | null;
+  /**
+   * The question and categories the form starts from: the brief's, or an earlier roundtable's when
+   * editing it. Either can be changed to start a new discussion; the brief itself is not changed.
+   */
+  initial: { question: string; categories: string[]; mode: 'auto' | 'all' };
+  editing?: boolean;
 }) {
   const [state, action] = useActionState(startRoundtableAction, empty);
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="projectId" value={projectId} />
-      {edit && (
-        <>
-          <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">Editing an earlier roundtable. Change anything and run it; the result is saved as a new roundtable.</p>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold text-ink-muted">Question</span>
-            <textarea name="question" rows={3} required minLength={10} maxLength={600} defaultValue={edit.question} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-semibold text-ink-muted">Categories (one per line)</span>
-            <textarea name="categories" rows={5} required defaultValue={edit.categories.join('\n')} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
-          </label>
-        </>
-      )}
+      {editing && <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">Editing an earlier roundtable. Change anything and run it; the result is saved as a new roundtable.</p>}
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-xs font-semibold text-ink-muted">Question</span>
+        <textarea name="question" rows={3} required minLength={10} maxLength={600} defaultValue={initial.question} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+        <span className="text-xs text-ink-subtle">Starts from the brief. Change it to start a new discussion beyond the brief; the brief itself stays as it is.</span>
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-xs font-semibold text-ink-muted">Categories (one per line)</span>
+        <textarea name="categories" rows={5} required defaultValue={initial.categories.join('\n')} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+      </label>
       <label className="flex flex-col gap-1 text-sm">
         <span className="text-xs font-semibold text-ink-muted">Hypothesis to test (optional)</span>
         <input
@@ -58,11 +60,11 @@ export function StartRoundtableButton({
       <fieldset className="flex flex-col gap-1.5 text-sm">
         <legend className="mb-1 text-xs font-semibold text-ink-muted">Who answers</legend>
         <label className="flex items-start gap-2 text-ink">
-          <input type="radio" name="mode" value="auto" defaultChecked={edit?.mode !== 'all'} className="mt-1" />
+          <input type="radio" name="mode" value="auto" defaultChecked={initial.mode !== 'all'} className="mt-1" />
           <span><strong>Relevant personas only</strong> (recommended)<br /><span className="text-xs text-ink-muted">The model activates the personas that fit the question, such as only Indonesian personas for a question about Indonesia. Each decision is shown with its reason.</span></span>
         </label>
         <label className="flex items-start gap-2 text-ink">
-          <input type="radio" name="mode" value="all" defaultChecked={edit?.mode === 'all'} className="mt-1" />
+          <input type="radio" name="mode" value="all" defaultChecked={initial.mode === 'all'} className="mt-1" />
           <span><strong>Every persona</strong></span>
         </label>
       </fieldset>
