@@ -3366,4 +3366,9 @@ export const ZH: Record<string, string> = {
   "Collapse section": "收起本节",
   "Starts from the brief. Change it to start a new discussion beyond the brief; the brief itself stays as it is.": "默认使用简报中的问题。修改后即可开启简报之外的新一轮讨论，简报本身保持不变。",
   "Start a new roundtable on the brief’s question or a new one of your own. Earlier roundtables are kept below.": "可就简报中的问题或您自拟的新问题开启新一轮圆桌讨论。早前的圆桌讨论保留在下方。",
+  "Starts from the brief. Change the question or the categories to start a new discussion beyond the brief; the brief itself stays as it is.": "默认使用简报中的问题和品类。直接修改问题或品类，即可开启简报之外的新一轮讨论，简报本身保持不变。",
+  "+ Add a category": "+ 添加品类",
+  "Add a category": "添加品类",
+  "Remove {}": "移除 {}",
+  "Last roundtable:": "上一轮圆桌讨论：",
 };

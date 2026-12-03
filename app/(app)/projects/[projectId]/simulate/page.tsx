@@ -68,6 +68,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const stale = rt && cast && rt.cohortId !== cast.id;
   // "Edit" on an earlier roundtable opens the start form pre-filled with it, to change and run as new.
   const editRt = typeof search.editRoundtable === 'string' ? history.find((r) => r.id === search.editRoundtable) ?? null : null;
+  const editable = !running && castReady && canRun;
   // The start form begins from the brief's question and categories (or the roundtable being edited);
   // either can be changed to start a new discussion beyond the brief.
   const rtInitial = editRt
@@ -122,30 +123,50 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
         </p>
       )}
       <section id="question" className="panel max-w-3xl scroll-mt-48 px-5 py-5">
-        <p className="eyebrow">The question</p>
-        <p className="mt-1 text-lg font-semibold text-ink">{rt?.question ?? brief?.researchQuestion ?? '—'}</p>
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {(rt?.categories ?? brief?.categories ?? []).map((c) => (
-            <li key={c} className="rounded-sm border border-line bg-bg px-2 py-0.5 text-xs text-ink-muted">{c}</li>
-          ))}
-        </ul>
-        {rt?.hypothesis && <p className="mt-3 text-sm text-ink-muted"><span className="font-semibold text-ink">Hypothesis: </span>{rt.hypothesis}</p>}
-        {!running ? (
-          <div className="mt-5 flex flex-col gap-2">
-            {!castReady ? (
-              <p className="text-sm text-ink-muted">
-                Tick and approve at least two personas first. <Link href={`/projects/${projectId}/personas` as Route} className="text-link underline">Go to the personas</Link>
-              </p>
-            ) : (
-              <>
-                <p className="text-sm text-ink">{`Up to ${panelSize} approved personas will answer, then a strategist writes the takeaways.`}</p>
-                {rt && <p className="text-xs text-ink-subtle">Start a new roundtable on the brief&rsquo;s question or a new one of your own. Earlier roundtables are kept below.</p>}
-                {isMock && <p className="text-xs text-warn">The mock model provider is configured: answers will be placeholders.</p>}
-                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''} initial={rtInitial} editing={Boolean(editRt)} key={editRt?.id ?? `new-${rt?.id ?? ''}`} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
-              </>
+        {editable ? (
+          <>
+            <StartRoundtableButton
+              projectId={projectId}
+              label={rt ? 'Run a new roundtable' : 'Start the roundtable'}
+              hypotheses={hypothesisOptions}
+              defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''}
+              initial={rtInitial}
+              editing={Boolean(editRt)}
+              key={editRt?.id ?? `new-${rt?.id ?? ''}`}
+              intro={
+                <div className="mt-2 flex flex-col gap-1">
+                  {rt && rt.question !== rtInitial.question && (
+                    <p className="text-xs text-ink-subtle"><span className="font-semibold">Last roundtable: </span>{rt.question}</p>
+                  )}
+                  <p className="text-sm text-ink">{`Up to ${panelSize} approved personas will answer, then a strategist writes the takeaways.`}</p>
+                  {isMock && <p className="text-xs text-warn">The mock model provider is configured: answers will be placeholders.</p>}
+                </div>
+              }
+            />
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">The question</p>
+            <p className="mt-1 text-lg font-semibold text-ink">{rt?.question ?? brief?.researchQuestion ?? '—'}</p>
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {(rt?.categories ?? brief?.categories ?? []).map((c) => (
+                <li key={c} className="rounded-sm border border-line bg-bg px-2 py-0.5 text-xs text-ink-muted">{c}</li>
+              ))}
+            </ul>
+            {rt?.hypothesis && <p className="mt-3 text-sm text-ink-muted"><span className="font-semibold text-ink">Hypothesis: </span>{rt.hypothesis}</p>}
+            {!running && (
+              <div className="mt-5 flex flex-col gap-2">
+                {!castReady ? (
+                  <p className="text-sm text-ink-muted">
+                    Tick and approve at least two personas first. <Link href={`/projects/${projectId}/personas` as Route} className="text-link underline">Go to the personas</Link>
+                  </p>
+                ) : (
+                  <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>
+                )}
+              </div>
             )}
-          </div>
-        ) : null}
+          </>
+        )}
         {stale && !running && <p className="mt-3 text-xs text-ink-subtle">The personas have been rebuilt since the last roundtable; run it again to use them.</p>}
       </section>
 

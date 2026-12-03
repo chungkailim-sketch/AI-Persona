@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState, type ReactNode } from 'react';
 import { manageRoundtableAction, startRoundtableAction } from '../journeyActions';
 import { RecordActions } from '@/ui/records/RecordActions';
 import { FormMessages, SubmitButton } from '@/ui/forms';
@@ -15,6 +15,7 @@ export function StartRoundtableButton({
   defaultHypothesis = '',
   initial,
   editing = false,
+  intro,
 }: {
   projectId: string;
   label: string;
@@ -26,21 +27,17 @@ export function StartRoundtableButton({
    */
   initial: { question: string; categories: string[]; mode: 'auto' | 'all' };
   editing?: boolean;
+  /** Lines shown under the question and categories (who answers, notes). */
+  intro?: ReactNode;
 }) {
   const [state, action] = useActionState(startRoundtableAction, empty);
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="projectId" value={projectId} />
+      <p className="eyebrow">The question</p>
       {editing && <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">Editing an earlier roundtable. Change anything and run it; the result is saved as a new roundtable.</p>}
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold text-ink-muted">Question</span>
-        <textarea name="question" rows={3} required minLength={10} maxLength={600} defaultValue={initial.question} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
-        <span className="text-xs text-ink-subtle">Starts from the brief. Change it to start a new discussion beyond the brief; the brief itself stays as it is.</span>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold text-ink-muted">Categories (one per line)</span>
-        <textarea name="categories" rows={5} required defaultValue={initial.categories.join('\n')} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
-      </label>
+      <QuestionEditor question={initial.question} categories={initial.categories} />
+      {intro}
       <label className="flex flex-col gap-1 text-sm">
         <span className="text-xs font-semibold text-ink-muted">Hypothesis to test (optional)</span>
         <input
@@ -71,6 +68,66 @@ export function StartRoundtableButton({
       <SubmitButton pendingLabel="Starting…">{label}</SubmitButton>
       <FormMessages state={state} />
     </form>
+  );
+}
+
+/**
+ * The question and its categories, edited in place: the question reads as the heading and the
+ * categories as chips, as on the read-only view. Starts from the brief; a change starts a new
+ * discussion beyond it, and the brief itself is not changed.
+ */
+function QuestionEditor({ question, categories }: { question: string; categories: string[] }) {
+  const [cats, setCats] = useState(categories);
+  const [draft, setDraft] = useState('');
+  const add = () => {
+    const v = draft.trim();
+    if (v && !cats.includes(v) && cats.length < 12) setCats([...cats, v]);
+    setDraft('');
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <textarea
+        name="question"
+        aria-label="Question"
+        rows={3}
+        required
+        minLength={10}
+        maxLength={600}
+        defaultValue={question}
+        className="w-full resize-y rounded border border-dashed border-line bg-transparent px-2 py-1 text-lg font-semibold leading-snug text-ink hover:border-line-strong focus:border-solid focus:border-brand focus:outline-none"
+      />
+      <input type="hidden" name="categories" value={cats.join('\n')} />
+      <ul className="flex flex-wrap items-center gap-1.5" aria-label="Categories">
+        {cats.map((c) => (
+          <li key={c} className="inline-flex items-center gap-1 rounded-sm border border-line bg-bg py-0.5 pl-2 pr-1 text-xs text-ink-muted">
+            <span>{c}</span>
+            <button type="button" onClick={() => setCats(cats.filter((x) => x !== c))} aria-label={`Remove ${c}`} className="rounded px-1 text-ink-subtle hover:bg-surface hover:text-danger">
+              ×
+            </button>
+          </li>
+        ))}
+        <li>
+          <input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+            onBlur={add}
+            maxLength={60}
+            placeholder="+ Add a category"
+            aria-label="Add a category"
+            className="w-36 rounded-sm border border-dashed border-line bg-transparent px-2 py-0.5 text-xs text-ink focus:border-solid focus:border-brand focus:outline-none"
+          />
+        </li>
+      </ul>
+      {cats.length < 2 && <p className="text-xs text-warn">List at least two categories.</p>}
+      <p className="text-xs text-ink-subtle">Starts from the brief. Change the question or the categories to start a new discussion beyond the brief; the brief itself stays as it is.</p>
+    </div>
   );
 }
 
