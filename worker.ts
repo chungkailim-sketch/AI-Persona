@@ -292,8 +292,8 @@ async function loop(): Promise<void> {
   log('worker started', { concurrency });
   void ensurePhotoHeadshots();
   // A one-off before/after comparison of the roundtable prompt, when asked for (runs once per roundtable).
-  if (process.env.ROUNDTABLE_COMPARE === 'latest') {
-    void startComparison()
+  if (process.env.ROUNDTABLE_COMPARE?.startsWith('latest')) {
+    void startComparison(process.env.ROUNDTABLE_COMPARE.split(':')[1] ?? 'latest')
       .then((r) => log('[roundtable-compare] queued', { beforeId: r?.beforeId ?? null }))
       .catch((e: unknown) => log('[roundtable-compare] could not start', { error: e instanceof Error ? e.message : String(e) }));
   }
