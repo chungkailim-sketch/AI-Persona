@@ -22,7 +22,7 @@ import { createProject } from '../../src/server/projects';
 import { createCohort, approveCohort } from '../../src/server/personas';
 import { setModelProvider } from '../../src/model/client';
 import { MockProvider } from '../../src/model/mock';
-import { requestDebate, DebateRequestRefused } from '../../src/debate/service';
+import { requestDebate, DebateRequestRefused, stopDebate, deleteDebate } from '../../src/debate/service';
 import { executeDebate } from '../../src/debate/engine';
 import { requestInsight } from '../../src/debate/service';
 import { removeDatasets } from '../../src/server/datasets';
@@ -160,6 +160,36 @@ describe('persona agent-swarm debate', () => {
     expect(calls.length).toBe(debate.turns.length + 1);
     expect(calls.filter((c) => c.stage === 'DEBATE_PANEL')).toHaveLength(1);
     expect(calls.every((c) => c.runId === null && c.provider === 'mock')).toBe(true);
+  });
+
+  it('stops a debate under way, edits it in place without adding a new one, and deletes one that is running', async () => {
+    const { owner, projectId, cohortId } = await readyProject();
+    const { debateId } = await requestDebate(owner, projectId, { cohortId, topic: TOPIC, rounds: 1 });
+    const firstJob = await db.job.findFirstOrThrow({ where: { kind: 'debate' }, orderBy: { createdAt: 'asc' } });
+    const firstKey = (firstJob.input as { runKey: string }).runKey;
+
+    // Stopped before the worker reached it: the run ends without writing anything.
+    await stopDebate(owner, projectId, debateId);
+    expect((await executeDebate(debateId, firstKey)).status).toBe('STOPPED');
+    expect(await db.debateTurn.count({ where: { debateId } })).toBe(0);
+    expect((await db.debate.findUniqueOrThrow({ where: { id: debateId } })).status).toBe('STOPPED');
+
+    // Edited in place: the same entry, a new run key; the old run would stop, the new one completes.
+    const edited = await requestDebate(owner, projectId, { cohortId, topic: `${TOPIC} (edited)`, rounds: 1, replaceDebateId: debateId });
+    expect(edited.debateId).toBe(debateId);
+    expect(await db.debate.count({ where: { projectId } })).toBe(1);
+    const row = await db.debate.findUniqueOrThrow({ where: { id: debateId } });
+    expect(row.status).toBe('QUEUED');
+    expect(row.topic).toMatch(/edited/);
+    expect((await executeDebate(debateId, firstKey)).status).toBe('STOPPED');
+    expect((await executeDebate(debateId, row.runKey)).status).toBe('COMPLETED');
+    // A finished debate is not edited in place.
+    await expect(requestDebate(owner, projectId, { cohortId, topic: TOPIC, rounds: 1, replaceDebateId: debateId })).rejects.toBeInstanceOf(DebateRequestRefused);
+
+    // One still queued can be deleted; its run then finds nothing to do.
+    const other = await requestDebate(owner, projectId, { cohortId, topic: TOPIC, rounds: 1 });
+    await deleteDebate(owner, projectId, other.debateId);
+    expect(await db.debate.count({ where: { id: other.debateId } })).toBe(0);
   });
 
   it('refuses to debate on data nobody permitted for model processing, and says why', async () => {

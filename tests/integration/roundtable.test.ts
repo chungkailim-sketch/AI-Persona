@@ -27,6 +27,8 @@ import {
   requestCast,
   requestRoundtable,
   saveCastSelection,
+  rerunRoundtable,
+  deleteRoundtable,
   saveMarketInputs,
   saveStudyBrief,
   DEFAULT_CATEGORIES,
@@ -39,6 +41,7 @@ import { executeDebate } from '../../src/debate/engine';
 import { executeInsight } from '../../src/debate/insights';
 import { executeContentTranslation, translationsFor } from '../../src/roundtable/contentLocale';
 import { executeComparison, startComparison } from '../../src/roundtable/compare';
+import { roundtableMarkdown } from '../../src/roundtable/markdown';
 
 class MemoryStore implements StorageAdapter {
   readonly name = 'memory';
@@ -296,5 +299,34 @@ describe('simplified journey: cast and roundtable', () => {
     expect(evidence.items.length).toBeGreaterThan(0);
     expect(evidence.notes.join(' ')).toMatch(/English search terms/);
     expect(await db.modelCall.count({ where: { roundtableId, stage: 'EVIDENCE_KEYWORDS' } })).toBe(1);
+  });
+
+  it('re-runs an earlier roundtable with its own question, downloads it as Markdown, and deletes it', async () => {
+    const { owner, projectId } = await readyProject();
+    await saveStudyBrief(owner, projectId, { context: '', markets: ['Indonesia'], question: DEFAULT_QUESTION.en, categories: DEFAULT_CATEGORIES.en });
+    const { cohortId } = await requestCast(owner, projectId, 'en');
+    await executeCast((await db.job.findFirstOrThrow({ where: { kind: 'cast' } })).input as never);
+    await approveCast(owner, projectId, cohortId);
+    // An edited roundtable runs on its own question and categories, not the brief's.
+    const first = await requestRoundtable(owner, projectId, 'en', 'all', 'Premium tiers lead', { question: 'Which of these would you try from a new Chinese brand?', categories: ['Tea', 'Phones'] });
+    expect((await executeRoundtable(first.roundtableId)).status).toBe('COMPLETED');
+    const rt = await db.roundtable.findUniqueOrThrow({ where: { id: first.roundtableId }, include: { answers: true } });
+    expect(rt.question).toMatch(/new Chinese brand/);
+    expect(rt.categories).toEqual(['Tea', 'Phones']);
+
+    const again = await rerunRoundtable(owner, projectId, rt.id, 'en');
+    const copy = await db.roundtable.findUniqueOrThrow({ where: { id: again.roundtableId } });
+    expect([copy.question, copy.hypothesis, copy.categories]).toEqual([rt.question, rt.hypothesis, rt.categories]);
+    expect((copy.selection as { mode: string }).mode).toBe('all');
+    await expect(deleteRoundtable(owner, projectId, copy.id)).rejects.toBeInstanceOf(JourneyRefused); // still queued
+
+    const md = roundtableMarkdown(rt, 'Test project', new Map());
+    expect(md).toContain('# Which of these would you try from a new Chinese brand?');
+    expect(md).toContain('| Market | Overall | Tea | Phones |');
+    expect(md).toContain('**Hypothesis:** Premium tiers lead');
+
+    await deleteRoundtable(owner, projectId, rt.id);
+    expect(await db.roundtable.count({ where: { id: rt.id } })).toBe(0);
+    expect(await db.roundtableAnswer.count({ where: { roundtableId: rt.id } })).toBe(0);
   });
 });

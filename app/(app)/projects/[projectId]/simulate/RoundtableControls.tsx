@@ -1,17 +1,44 @@
 'use client';
 
 import { useActionState } from 'react';
-import { startRoundtableAction } from '../journeyActions';
+import { manageRoundtableAction, startRoundtableAction } from '../journeyActions';
+import { RecordActions } from '@/ui/records/RecordActions';
 import { FormMessages, SubmitButton } from '@/ui/forms';
 import type { FormState } from '../actions';
 
 const empty: FormState = {};
 
-export function StartRoundtableButton({ projectId, label, hypotheses = [], defaultHypothesis = '' }: { projectId: string; label: string; hypotheses?: string[]; defaultHypothesis?: string }) {
+export function StartRoundtableButton({
+  projectId,
+  label,
+  hypotheses = [],
+  defaultHypothesis = '',
+  edit,
+}: {
+  projectId: string;
+  label: string;
+  hypotheses?: string[];
+  defaultHypothesis?: string;
+  /** Editing an earlier roundtable: its question and categories, to change and run as a new roundtable. */
+  edit?: { question: string; categories: string[]; mode: 'auto' | 'all' } | null;
+}) {
   const [state, action] = useActionState(startRoundtableAction, empty);
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="projectId" value={projectId} />
+      {edit && (
+        <>
+          <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">Editing an earlier roundtable. Change anything and run it; the result is saved as a new roundtable.</p>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold text-ink-muted">Question</span>
+            <textarea name="question" rows={3} required minLength={10} maxLength={600} defaultValue={edit.question} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold text-ink-muted">Categories (one per line)</span>
+            <textarea name="categories" rows={5} required defaultValue={edit.categories.join('\n')} className="rounded border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+          </label>
+        </>
+      )}
       <label className="flex flex-col gap-1 text-sm">
         <span className="text-xs font-semibold text-ink-muted">Hypothesis to test (optional)</span>
         <input
@@ -31,16 +58,34 @@ export function StartRoundtableButton({ projectId, label, hypotheses = [], defau
       <fieldset className="flex flex-col gap-1.5 text-sm">
         <legend className="mb-1 text-xs font-semibold text-ink-muted">Who answers</legend>
         <label className="flex items-start gap-2 text-ink">
-          <input type="radio" name="mode" value="auto" defaultChecked className="mt-1" />
+          <input type="radio" name="mode" value="auto" defaultChecked={edit?.mode !== 'all'} className="mt-1" />
           <span><strong>Relevant personas only</strong> (recommended)<br /><span className="text-xs text-ink-muted">The model activates the personas that fit the question, such as only Indonesian personas for a question about Indonesia. Each decision is shown with its reason.</span></span>
         </label>
         <label className="flex items-start gap-2 text-ink">
-          <input type="radio" name="mode" value="all" className="mt-1" />
+          <input type="radio" name="mode" value="all" defaultChecked={edit?.mode === 'all'} className="mt-1" />
           <span><strong>Every persona</strong></span>
         </label>
       </fieldset>
       <SubmitButton pendingLabel="Starting…">{label}</SubmitButton>
       <FormMessages state={state} />
     </form>
+  );
+}
+
+/** Edit, re-run, download and delete under one earlier roundtable. */
+export function RoundtableRecordActions({ projectId, roundtableId, status, canManage }: { projectId: string; roundtableId: string; status: string; canManage: boolean }) {
+  return (
+    <div className="px-5 pb-2 pt-1">
+      <RecordActions
+        action={manageRoundtableAction}
+        projectId={projectId}
+        recordId={roundtableId}
+        status={status}
+        editHref={`/projects/${projectId}/simulate?editRoundtable=${roundtableId}#question`}
+        downloadHref={`/api/projects/${projectId}/roundtables/${roundtableId}/md`}
+        canManage={canManage}
+        noun="roundtable"
+      />
+    </div>
   );
 }

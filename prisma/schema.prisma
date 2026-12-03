@@ -1316,6 +1316,9 @@ model Debate {
   language      String    @default("en")
   /// Who argues: { size, method, ranked: [{ personaId, reason, chosen }] }
   selection     Json?
+  /// The run in progress. Stopping or editing a debate under way changes it, and the run that was
+  /// going stops at its next step instead of writing into the entry.
+  runKey        String?
 
   turns      DebateTurn[]
   modelCalls ModelCall[]

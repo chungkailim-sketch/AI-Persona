@@ -97,10 +97,11 @@ async function handle(job: ClaimedJob): Promise<Record<string, unknown>> {
       return outcome as unknown as Record<string, unknown>;
     }
     case 'debate': {
-      const input = job.input as { debateId?: string };
+      const input = job.input as { debateId?: string; runKey?: string };
       if (!input.debateId) throw new Error('Job input does not name a debate.');
-      // A debate records its own failure (refusal, budget, error) and never throws for one.
-      const outcome = await executeDebate(input.debateId);
+      // A debate records its own failure (refusal, budget, error) and never throws for one; a run
+      // that was stopped or replaced by an edit ends quietly.
+      const outcome = await executeDebate(input.debateId, input.runKey ?? null);
       return outcome as unknown as Record<string, unknown>;
     }
     case 'debate_insight': {

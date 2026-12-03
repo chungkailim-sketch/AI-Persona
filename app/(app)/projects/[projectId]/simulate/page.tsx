@@ -16,11 +16,11 @@ import { WorkflowNav } from '../WorkflowNav';
 import { DecisionGuidance } from '../DecisionGuidance';
 import { RefreshWhileImporting } from '../data/RefreshWhileImporting';
 import type { Selection } from '@/roundtable/selection';
-import { StartRoundtableButton } from './RoundtableControls';
+import { RoundtableRecordActions, StartRoundtableButton } from './RoundtableControls';
 import { TranslationNote } from './TranslationNote';
 import { onPanel } from '@/roundtable/panel';
 import { translationsFor } from '@/roundtable/contentLocale';
-import { getDebate, listDebates } from '@/debate/service';
+import { EDIT_IN_PLACE, getDebate, listDebates } from '@/debate/service';
 import { suggestedSwarm } from '@/advice/briefImport';
 import { DebateDetail, DebateForm } from '../personas/DebatePanel';
 import { DebateRecordActions } from '../personas/DebateRecordActions';
@@ -66,6 +66,9 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   const sel = rt?.selection as unknown as Selection | null;
   const selection = sel?.activated ? sel : null;
   const stale = rt && cast && rt.cohortId !== cast.id;
+  // "Edit" on an earlier roundtable opens the start form pre-filled with it, to change and run as new.
+  const editRt = typeof search.editRoundtable === 'string' ? history.find((r) => r.id === search.editRoundtable) ?? null : null;
+  const rtEdit = editRt ? { question: editRt.question, categories: editRt.categories, mode: ((editRt.selection as { mode?: string } | null)?.mode === 'all' ? 'all' : 'auto') as 'auto' | 'all' } : null;
 
   // ── Hypothesis tests: debates on the roundtable's panel, and earlier debates run on their own ──
   const debateOn = (await projectModules(projectId)).has('debate');
@@ -78,6 +81,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   for (const d of allDebates) if (d.roundtableId) testsPer.set(d.roundtableId, (testsPer.get(d.roundtableId) ?? 0) + 1);
   const requested = typeof search.debate === 'string' ? search.debate : onThis[0]?.id;
   const editRow = typeof search.edit === 'string' ? await getDebate(user, projectId, search.edit) : null;
+  const replacing = editRow && EDIT_IN_PLACE.includes(editRow.status) ? editRow.id : null;
   const editing = editRow ? { topic: editRow.topic, hypothesis: editRow.hypothesis ?? '', focusSegments: editRow.focusSegments, rounds: editRow.rounds } : null;
   const debateRow = requested ? await getDebate(user, projectId, requested) : null;
   const debate = debateRow ? toDebateView(debateRow) : null;
@@ -113,7 +117,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
           The roundtable is switched off for this project&rsquo;s use case. Turn it on under Use case and modules in the Brief, or go straight to <Link href={`/projects/${projectId}/results` as Route} className="text-link underline">Results</Link>.
         </p>
       )}
-      <section className="panel max-w-3xl px-5 py-5">
+      <section id="question" className="panel max-w-3xl scroll-mt-48 px-5 py-5">
         <p className="eyebrow">The question</p>
         <p className="mt-1 text-lg font-semibold text-ink">{rt?.question ?? brief?.researchQuestion ?? '—'}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -133,7 +137,7 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                 <p className="text-sm text-ink">{`Up to ${panelSize} approved personas will answer, then a strategist writes the takeaways.`}</p>
                 {rt && <p className="text-xs text-ink-subtle">A new roundtable uses the question and categories saved in the Brief. Earlier roundtables are kept below.</p>}
                 {isMock && <p className="text-xs text-warn">The mock model provider is configured: answers will be placeholders.</p>}
-                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={rt?.hypothesis ?? hypothesisOptions[0] ?? ''} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
+                {canRun ? <StartRoundtableButton projectId={projectId} label={rt ? 'Run a new roundtable' : 'Start the roundtable'} hypotheses={hypothesisOptions} defaultHypothesis={editRt ? editRt.hypothesis ?? '' : rt?.hypothesis ?? hypothesisOptions[0] ?? ''} edit={rtEdit} key={editRt?.id ?? 'new'} /> : <p className="text-sm text-ink-muted">Starting a roundtable needs the simulation.run permission.</p>}
               </>
             )}
           </div>
@@ -224,7 +228,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
               const avg = ok.length ? Math.round(ok.reduce((t, a) => t + (a.overall ?? 0), 0) / ok.length) : null;
               const rows = [...r.answers].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0));
               return (
-                <details key={r.id} className="panel">
+                <div key={r.id} className="panel">
+                <details>
                   <summary className="flex cursor-pointer flex-col gap-0.5 px-5 py-3">
                     <span className="text-xs text-ink-subtle">
                       {fmtDateTime(r.createdAt)} {TZ_LABEL}
@@ -273,6 +278,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                     </ul>
                   </div>
                 </details>
+                <RoundtableRecordActions projectId={projectId} roundtableId={r.id} status={r.status} canManage={canRun} />
+                </div>
               );
             })}
           </section>
@@ -302,7 +309,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                       suggested={testSetup}
                       editing={Boolean(editing)}
                       returnTo="journey"
-                      roundtableId={completedRt.id}
+                      roundtableId={editRow?.roundtableId ?? completedRt.id}
+                      replaceDebateId={replacing}
                       key={editing ? `edit-${search.edit}` : `new-${completedRt.id}`}
                     />
                   )}

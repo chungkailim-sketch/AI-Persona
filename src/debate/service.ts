@@ -4,7 +4,8 @@
  * Starting a debate spends model budget exactly as a run does, so it needs the same permission
  * (`simulation.run`), runs on the worker rather than in a request, and is audited.
  */
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
+import { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { can } from '@/auth/permissions';
 import { authContextFor, type SessionUser } from '@/auth/session';
@@ -31,7 +32,15 @@ export interface DebateRequest {
   roundtableId?: string | null;
   /** The language the agents argue in; a debate continuing a roundtable takes the roundtable's. */
   language?: 'en' | 'zh';
+  /**
+   * Edit a debate that is under way (or was stopped) in place: the same entry is reset and run
+   * again with the new set-up, instead of a new debate being added.
+   */
+  replaceDebateId?: string | null;
 }
+
+/** A debate still under way, or stopped part-way: an edit replaces it rather than adding a new one. */
+export const EDIT_IN_PLACE = ['QUEUED', 'RUNNING', 'STOPPED'];
 
 export async function requestDebate(user: SessionUser, projectId: string, input: DebateRequest): Promise<{ debateId: string }> {
   const ctx = await authContextFor(user, projectId);
@@ -70,23 +79,58 @@ export async function requestDebate(user: SessionUser, projectId: string, input:
   }
   if (problems.length > 0) throw new DebateRequestRefused(problems);
 
-  const debate = await prisma.debate.create({
-    data: {
-      projectId,
-      cohortId: input.cohortId,
-      contextRunId: input.contextRunId ?? null,
-      roundtableId: input.roundtableId ?? null,
-      language,
-      topic,
-      hypothesis,
-      focusSegments,
-      rounds,
-      // Recorded so the debate can be re-run with the same seed and compared.
-      seed: randomInt(1, 2_000_000_000),
-      createdById: user.userId,
-    },
-  });
-  await enqueue({ kind: 'debate', input: { debateId: debate.id }, idempotencyKey: `debate:${debate.id}`, maxAttempts: 1 });
+  const setup = {
+    cohortId: input.cohortId,
+    contextRunId: input.contextRunId ?? null,
+    roundtableId: input.roundtableId ?? null,
+    language,
+    topic,
+    hypothesis,
+    focusSegments,
+    rounds,
+  };
+  const runKey = randomUUID();
+  let debate: { id: string };
+  if (input.replaceDebateId) {
+    const current = await prisma.debate.findFirst({ where: { id: input.replaceDebateId, projectId }, select: { id: true, status: true } });
+    if (!current) throw new DebateRequestRefused(['That debate is not part of this project.']);
+    if (!EDIT_IN_PLACE.includes(current.status)) throw new DebateRequestRefused(['Only a debate that is under way or stopped is edited in place; this one has finished.']);
+    // The run that was going sees the new run key at its next step and stops writing.
+    await prisma.$transaction([
+      prisma.debateTurn.deleteMany({ where: { debateId: current.id } }),
+      prisma.debateArtifact.deleteMany({ where: { debateId: current.id } }),
+      prisma.debate.update({
+        where: { id: current.id },
+        data: {
+          ...setup,
+          runKey,
+          status: 'QUEUED',
+          phase: null,
+          agents: Prisma.DbNull,
+          evidence: Prisma.DbNull,
+          metrics: Prisma.DbNull,
+          conclusion: Prisma.DbNull,
+          selection: Prisma.DbNull,
+          failureReason: null,
+          startedAt: null,
+          completedAt: null,
+        },
+      }),
+    ]);
+    debate = current;
+  } else {
+    debate = await prisma.debate.create({
+      data: {
+        projectId,
+        ...setup,
+        runKey,
+        // Recorded so the debate can be re-run with the same seed and compared.
+        seed: randomInt(1, 2_000_000_000),
+        createdById: user.userId,
+      },
+    });
+  }
+  await enqueue({ kind: 'debate', input: { debateId: debate.id, runKey }, idempotencyKey: `debate:${debate.id}:${runKey}`, maxAttempts: 1 });
   await recordAudit({
     action: 'debate.requested',
     targetType: 'debate',
@@ -125,7 +169,7 @@ export async function deleteDebate(user: SessionUser, projectId: string, debateI
   if (!can(ctx, 'simulation.run', projectId)) throw new AuthorizationError('simulation.run', projectId);
   const debate = await prisma.debate.findFirst({ where: { id: debateId, projectId }, select: { id: true, status: true, topic: true } });
   if (!debate) throw new DebateRequestRefused(['That debate is not part of this project.']);
-  if (debate.status === 'QUEUED' || debate.status === 'RUNNING') throw new DebateRequestRefused(['Wait for the debate to finish before deleting it.']);
+  // A debate under way is deleted too: its run finds the entry gone at its next step and stops.
   await prisma.debate.delete({ where: { id: debateId } });
   await recordAudit({
     action: 'debate.deleted',
@@ -136,6 +180,20 @@ export async function deleteDebate(user: SessionUser, projectId: string, debateI
     actorEmail: user.email,
     reason: `Swarm debate deleted: ${debate.topic.slice(0, 120)}`,
   });
+}
+
+/** Stop a debate under way. It keeps what it said so far, marked stopped; it can be edited and run again. */
+export async function stopDebate(user: SessionUser, projectId: string, debateId: string): Promise<void> {
+  const ctx = await authContextFor(user, projectId);
+  if (!can(ctx, 'simulation.run', projectId)) throw new AuthorizationError('simulation.run', projectId);
+  const debate = await prisma.debate.findFirst({ where: { id: debateId, projectId }, select: { status: true, topic: true } });
+  if (!debate) throw new DebateRequestRefused(['That debate is not part of this project.']);
+  if (debate.status !== 'QUEUED' && debate.status !== 'RUNNING') throw new DebateRequestRefused(['That debate is not running.']);
+  await prisma.debate.update({
+    where: { id: debateId },
+    data: { status: 'STOPPED', phase: null, runKey: null, failureReason: 'Stopped before it finished. Edit it to run it again in place, or delete it.', completedAt: new Date() },
+  });
+  await recordAudit({ action: 'debate.stopped', targetType: 'debate', targetId: debateId, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `Swarm debate stopped: ${debate.topic.slice(0, 120)}` });
 }
 
 /** Run a debate again with the same set-up, as a new record (a fresh seed). */
