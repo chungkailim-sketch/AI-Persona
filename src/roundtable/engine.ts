@@ -42,9 +42,9 @@ export interface RoundtableEvidence {
 }
 
 /** Gather the evidence for a roundtable's question, categories and hypothesis; none is not a failure. */
-export async function roundtableEvidence(projectId: string, question: string, categories: string[], hypothesis: string | null): Promise<RoundtableEvidence> {
+export async function roundtableEvidence(projectId: string, question: string, categories: string[], hypothesis: string | null, owner?: { roundtableId: string; seed: number }): Promise<RoundtableEvidence> {
   try {
-    const g = await gatherDebateEvidence(projectId, [question, categories.join(' '), hypothesis ?? ''].join(' '), []);
+    const g = await gatherDebateEvidence(projectId, [question, categories.join(' '), hypothesis ?? ''].join(' '), [], owner);
     return {
       sources: g.sources,
       manifestHashes: g.manifestHashes,
@@ -350,7 +350,7 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
     // The evidence every persona is shown — gathered once, the same items a debate on it argues from.
     let evidence = rt.evidence as unknown as RoundtableEvidence | null;
     if (!evidence) {
-      evidence = await roundtableEvidence(rt.projectId, rt.question, rt.categories, rt.hypothesis);
+      evidence = await roundtableEvidence(rt.projectId, rt.question, rt.categories, rt.hypothesis, { roundtableId, seed: rt.seed });
       await prisma.roundtable.update({ where: { id: roundtableId }, data: { evidence: evidence as unknown as object } });
     }
     const validIds = new Set(evidence.items.map((e) => e.id));

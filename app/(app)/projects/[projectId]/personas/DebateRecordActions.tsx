@@ -17,6 +17,7 @@ export function DebateRecordActions({ projectId, debateId, status, base }: { pro
         canManage
         hidden={base === 'simulate' ? { returnTo: 'journey' } : undefined}
         noun="debate"
+        canStop
       />
     </div>
   );

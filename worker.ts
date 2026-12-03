@@ -97,10 +97,11 @@ async function handle(job: ClaimedJob): Promise<Record<string, unknown>> {
       return outcome as unknown as Record<string, unknown>;
     }
     case 'debate': {
-      const input = job.input as { debateId?: string };
+      const input = job.input as { debateId?: string; runKey?: string };
       if (!input.debateId) throw new Error('Job input does not name a debate.');
-      // A debate records its own failure (refusal, budget, error) and never throws for one.
-      const outcome = await executeDebate(input.debateId);
+      // A debate records its own failure (refusal, budget, error) and never throws for one; a run
+      // that was stopped or replaced by an edit ends quietly.
+      const outcome = await executeDebate(input.debateId, input.runKey ?? null);
       return outcome as unknown as Record<string, unknown>;
     }
     case 'debate_insight': {
@@ -292,8 +293,8 @@ async function loop(): Promise<void> {
   log('worker started', { concurrency });
   void ensurePhotoHeadshots();
   // A one-off before/after comparison of the roundtable prompt, when asked for (runs once per roundtable).
-  if (process.env.ROUNDTABLE_COMPARE === 'latest') {
-    void startComparison()
+  if (process.env.ROUNDTABLE_COMPARE?.startsWith('latest')) {
+    void startComparison(process.env.ROUNDTABLE_COMPARE.split(':')[1] ?? 'latest')
       .then((r) => log('[roundtable-compare] queued', { beforeId: r?.beforeId ?? null }))
       .catch((e: unknown) => log('[roundtable-compare] could not start', { error: e instanceof Error ? e.message : String(e) }));
   }

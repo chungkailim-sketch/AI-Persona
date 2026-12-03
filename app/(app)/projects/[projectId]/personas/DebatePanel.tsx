@@ -137,6 +137,7 @@ export function DebateForm({
   editing,
   returnTo,
   roundtableId,
+  replaceDebateId,
 }: {
   projectId: string;
   cohorts: { id: string; name: string; approved: number }[];
@@ -150,18 +151,21 @@ export function DebateForm({
   returnTo?: 'journey';
   /** Continue this roundtable: the same panel, and on its hypothesis its answers open the debate. */
   roundtableId?: string | null;
+  /** Editing a debate under way (or stopped): running the form replaces that entry in place. */
+  replaceDebateId?: string | null;
 }) {
   const [state, action] = useActionState(startDebateAction, empty);
   return (
     <form action={action} className="flex flex-col gap-3" aria-label="Start a swarm debate">
       {suggested?.topic && (
         <p className="rounded border border-info/40 bg-info-soft px-3 py-2 text-xs text-ink">
-          {editing ? 'Editing an earlier debate. Change the set-up and run it; the result is saved as a new debate.' : roundtableId ? 'Pre-filled with the roundtable’s question and hypothesis. Change anything before you run it.' : 'Pre-filled from the uploaded brief. Change anything before you run it.'}
+          {replaceDebateId ? 'Editing a debate that is under way. Running it stops the current run and restarts this same entry with the new set-up; no new debate is added.' : editing ? 'Editing an earlier debate. Change the set-up and run it; the result is saved as a new debate.' : roundtableId ? 'Pre-filled with the roundtable’s question and hypothesis. Change anything before you run it.' : 'Pre-filled from the uploaded brief. Change anything before you run it.'}
         </p>
       )}
       <input type="hidden" name="projectId" value={projectId} />
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       {roundtableId && <input type="hidden" name="roundtableId" value={roundtableId} />}
+      {replaceDebateId && <input type="hidden" name="replaceDebateId" value={replaceDebateId} />}
       <Field id="debate-topic" label="Topic or motion to debate" required hint="What the persona agents argue about. Phrase it as a question or a claim.">
         <TextArea
           id="debate-topic"
@@ -430,6 +434,9 @@ export function DebateDetail({ debate }: { debate: DebateView }) {
           )}{' '}
           <span>{`${debate.turns.length} turn(s) so far.`}</span> <span>This page updates on its own.</span>
         </p>
+      )}
+      {debate.status === 'STOPPED' && (
+        <p role="status" className="rounded border border-warn/40 bg-warn-soft px-3 py-2 text-sm text-warn">{debate.failureReason ?? 'Stopped before it finished.'}</p>
       )}
       {debate.status === 'FAILED' && (
         <p role="alert" className="rounded border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">{debate.failureReason ?? 'The debate failed.'}</p>

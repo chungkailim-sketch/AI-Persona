@@ -124,6 +124,22 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await page.locator('[data-lang-switch]').click();
   await expect(page.getByText(/“\[MOCK\] Placeholder quote/).first()).toBeVisible();
 
+  // A second roundtable: the first moves to Earlier roundtables, with Edit, Re-run, Download and Delete.
+  await page.getByRole('button', { name: 'Run a new roundtable' }).click();
+  await expect(page.getByText('Roundtable complete')).toBeVisible({ timeout: 90_000 });
+  await openAll(page);
+  await expect(page.getByText(/translation pending/)).toHaveCount(0, { timeout: 90_000 });
+  await goAndHydrate(page, `/projects/${id}/simulate`);
+  await openAll(page);
+  const rtDownload = page.locator('a[href*="/roundtables/"][href$="/md"]').first();
+  await expect(rtDownload).toBeVisible();
+  const md = await page.request.get((await rtDownload.getAttribute('href'))!);
+  expect(md.status()).toBe(200);
+  expect(await md.text()).toContain('## Openness by market and category');
+  await page.locator('a[href*="editRoundtable="]').first().click();
+  await expect(page.getByText('Editing an earlier roundtable.')).toBeVisible();
+  await expect(page.getByLabel('Categories (one per line)')).not.toBeEmpty();
+
   // 5 Report
   await goAndHydrate(page, `/projects/${id}/results`);
   await openAll(page);

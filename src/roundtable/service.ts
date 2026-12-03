@@ -231,18 +231,32 @@ export async function latestRoundtable(projectId: string) {
   return prisma.roundtable.findFirst({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { answers: true } });
 }
 
-/** Every roundtable the project has run, newest first, with its answers — none is ever deleted. */
+/** Every roundtable the project has run, newest first, with its answers. */
 export async function roundtableHistory(projectId: string) {
   return prisma.roundtable.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' }, include: { answers: true } });
 }
 
-export async function requestRoundtable(user: SessionUser, projectId: string, lang: Lang, mode: 'auto' | 'all' = 'auto', hypothesisInput: string | null = null): Promise<{ roundtableId: string }> {
+export async function requestRoundtable(
+  user: SessionUser,
+  projectId: string,
+  lang: Lang,
+  mode: 'auto' | 'all' = 'auto',
+  hypothesisInput: string | null = null,
+  /** An edited or re-run roundtable's own question and categories, instead of the brief's. */
+  overrides: { question?: string | null; categories?: string[] | null } = {},
+): Promise<{ roundtableId: string }> {
   const hypothesis = hypothesisInput?.trim() || null;
   await requirePermission(user, projectId, 'simulation.run');
   const saved = await latestBrief(projectId);
   // The Brief form pre-fills the default categories; a brief saved without any (an older or Advanced
   // brief) would otherwise block the roundtable on something the form appears to already show.
-  const brief = saved && saved.categories.length < 2 ? { ...saved, categories: DEFAULT_CATEGORIES[lang] } : saved;
+  const base = saved && saved.categories.length < 2 ? { ...saved, categories: DEFAULT_CATEGORIES[lang] } : saved;
+  const question = overrides.question?.trim();
+  const categories = [...new Set((overrides.categories ?? []).map((c) => c.trim()).filter(Boolean))].slice(0, 12);
+  const brief = base && (question || categories.length)
+    ? { ...base, researchQuestion: question || base.researchQuestion, categories: categories.length ? categories : base.categories }
+    : base;
+  if (question && question.length > 600) throw new JourneyRefused(['Keep the question under 600 characters.']);
   const problems = studyBriefMissing(brief);
   const cast = await latestCast(projectId);
   if (!cast || cast.buildStatus !== 'COMPLETED') problems.push('Build the cast first.');
@@ -272,6 +286,29 @@ export async function requestRoundtable(user: SessionUser, projectId: string, la
   await enqueue({ kind: 'roundtable', input: { roundtableId: rt.id }, idempotencyKey: `roundtable:${rt.id}`, maxAttempts: 2 });
   await recordAudit({ action: 'roundtable.requested', targetType: 'roundtable', targetId: rt.id, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `Roundtable with ${panelOf(cast!.personas).length} persona(s)` });
   return { roundtableId: rt.id };
+}
+
+/** The roundtables a request may name, with a running one refused for changes. */
+async function ownRoundtable(projectId: string, id: string) {
+  const rt = await prisma.roundtable.findFirst({ where: { id, projectId } });
+  if (!rt) throw new JourneyRefused(['That roundtable is not part of this project.']);
+  return rt;
+}
+
+/** Run a roundtable again with its own question, categories, hypothesis and who-answers choice, on today's panel. */
+export async function rerunRoundtable(user: SessionUser, projectId: string, id: string, lang: Lang): Promise<{ roundtableId: string }> {
+  const rt = await ownRoundtable(projectId, id);
+  const mode = (rt.selection as { mode?: string } | null)?.mode === 'all' ? 'all' : 'auto';
+  return requestRoundtable(user, projectId, rt.language === 'zh' || rt.language === 'en' ? (rt.language as Lang) : lang, mode, rt.hypothesis, { question: rt.question, categories: rt.categories });
+}
+
+/** Delete a roundtable with its answers and model-call records. Debates on it stay, unlinked. Audited. */
+export async function deleteRoundtable(user: SessionUser, projectId: string, id: string): Promise<void> {
+  await requirePermission(user, projectId, 'simulation.run');
+  const rt = await ownRoundtable(projectId, id);
+  if (rt.status === 'QUEUED' || rt.status === 'RUNNING') throw new JourneyRefused(['Wait for the roundtable to finish before deleting it.']);
+  await prisma.roundtable.delete({ where: { id } });
+  await recordAudit({ action: 'roundtable.deleted', targetType: 'roundtable', targetId: id, projectId, actorUserId: user.userId, actorEmail: user.email, reason: `Roundtable deleted: ${rt.question.slice(0, 120)}` });
 }
 
 // ── Market inputs ─────────────────────────────────────────────────────────────

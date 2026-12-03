@@ -86,6 +86,9 @@ function body(schemaName: string, rng: () => number, personaKey: string, request
         hypothesis: { stance: pick(rng, ['support', 'oppose', 'undecided']), confidence: round(0.4 + rng() * 0.5), argument: `[MOCK] Placeholder position from ${personaKey}.`, evidenceIds: ['E1'] },
       };
 
+    case 'evidence_keywords':
+      return { keywords: ['brand', 'brands', 'premium', 'price', 'new brands', 'try'] };
+
     case 'debate_panel':
       return { ranking: listed(request, 'REFS').map((ref) => ({ ref, reason: '[MOCK] Placeholder relevance reason.' })) };
 

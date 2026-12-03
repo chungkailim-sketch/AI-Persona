@@ -5,8 +5,8 @@
  * the same personas — under the current prompt (2.0.0: evidence items shown, citations recorded),
  * and compares the two in code: openness by market and category, band changes, quote length,
  * citations and cost, with five personas side by side. Started by setting ROUNDTABLE_COMPARE=latest
- * on the worker; the job is keyed on the earlier roundtable, so it runs once however often the worker
- * restarts. The result is logged and kept as the job's output.
+ * on the worker; the job is keyed on the earlier roundtable (and any tag after "latest:"), so it runs
+ * once however often the worker restarts. The result is logged and kept as the job's output.
  */
 import { prisma } from '@/lib/prisma';
 import { enqueue } from '@/queue/queue';
@@ -78,7 +78,7 @@ export function compareRoundtables(
 }
 
 /** Queue the comparison for the latest project's latest completed roundtable (once). */
-export async function startComparison(): Promise<{ beforeId: string } | null> {
+export async function startComparison(tag = 'latest'): Promise<{ beforeId: string } | null> {
   const project = await prisma.project.findFirst({ where: { roundtables: { some: { status: 'COMPLETED' } } }, orderBy: { createdAt: 'desc' }, select: { id: true } });
   if (!project) return null;
   const before = await prisma.roundtable.findFirst({
@@ -87,7 +87,7 @@ export async function startComparison(): Promise<{ beforeId: string } | null> {
     select: { id: true },
   });
   if (!before) return null;
-  await enqueue({ kind: 'roundtable_compare', input: { beforeId: before.id }, idempotencyKey: `roundtable_compare:${before.id}`, maxAttempts: 1 });
+  await enqueue({ kind: 'roundtable_compare', input: { beforeId: before.id }, idempotencyKey: `roundtable_compare:${before.id}${tag === 'latest' ? '' : `:${tag}`}`, maxAttempts: 1 });
   return { beforeId: before.id };
 }
 

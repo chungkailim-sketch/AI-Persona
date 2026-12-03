@@ -54,7 +54,7 @@ const MAX_SPEAKERS_PER_ROUND = 4;
 
 export interface DebateOutcome {
   debateId: string;
-  status: 'COMPLETED' | 'FAILED';
+  status: 'COMPLETED' | 'FAILED' | 'STOPPED';
   turns: number;
   spendUsd: number;
   reason?: string;
@@ -162,7 +162,21 @@ const SHAPE = {
 
 // ── Execution ─────────────────────────────────────────────────────────────────
 
-export async function executeDebate(debateId: string): Promise<DebateOutcome> {
+/** The run was stopped, edited or deleted while it was going: end quietly, writing nothing more. */
+export class DebateStopped extends Error {
+  constructor() {
+    super('The debate was stopped.');
+    this.name = 'DebateStopped';
+  }
+}
+
+/** Whether this run may keep writing: the debate exists, is not stopped, and is still this run. */
+async function stillThisRun(debateId: string, runKey: string | null): Promise<boolean> {
+  const d = await prisma.debate.findUnique({ where: { id: debateId }, select: { status: true, runKey: true } });
+  return Boolean(d && d.status !== 'STOPPED' && (runKey === null || d.runKey === null || d.runKey === runKey));
+}
+
+export async function executeDebate(debateId: string, runKey: string | null = null): Promise<DebateOutcome> {
   const debate = await prisma.debate.findUnique({
     where: { id: debateId },
     include: {
@@ -179,6 +193,11 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
   });
   if (!debate) throw new Error(`Debate ${debateId} does not exist.`);
   if (debate.status === 'COMPLETED') return { debateId, status: 'COMPLETED', turns: 0, spendUsd: debate.spendUsd };
+  // Stopped before it started, or replaced by an edit since this job was queued.
+  if (!(await stillThisRun(debateId, runKey))) return { debateId, status: 'STOPPED', turns: 0, spendUsd: debate.spendUsd };
+  const checkpoint = async () => {
+    if (!(await stillThisRun(debateId, runKey))) throw new DebateStopped();
+  };
 
   const isMock = modelProvider().name === 'mock';
   await prisma.debate.update({ where: { id: debateId }, data: { status: 'RUNNING', startedAt: new Date(), isMock, failureReason: null } });
@@ -196,6 +215,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
     content: unknown;
     ok?: boolean;
   }) => {
+    await checkpoint();
     seq += 1;
     await prisma.debateTurn.create({
       data: {
@@ -214,8 +234,10 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
       },
     });
   };
-  const setPhase = (phase: DebatePhase, round = 0) =>
-    prisma.debate.update({ where: { id: debateId }, data: { phase: round ? `${phase}:${round}` : phase } });
+  const setPhase = async (phase: DebatePhase, round = 0) => {
+    await checkpoint();
+    return prisma.debate.update({ where: { id: debateId }, data: { phase: round ? `${phase}:${round}` : phase } });
+  };
 
   try {
     // ── Evidence and agents ───────────────────────────────────────────────────
@@ -241,7 +263,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
           },
           focusMatched: [],
         }
-      : await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments);
+      : await gatherDebateEvidence(debate.projectId, motionText, debate.focusSegments, { debateId, seed: debate.seed });
     const seeded = new Map(
       continues ? rt!.answers.filter((a) => a.ok && a.stance && a.argument).map((a) => [a.personaId, a] as const) : [],
     );
@@ -696,6 +718,7 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
       ...evidence.selected.notes,
     ].filter((c): c is string => Boolean(c));
 
+    await checkpoint();
     const spendUsd = await debateSpendUsd(debateId);
     await prisma.debate.update({
       where: { id: debateId },
@@ -734,6 +757,10 @@ export async function executeDebate(debateId: string): Promise<DebateOutcome> {
     }
     return { debateId, status: 'COMPLETED', turns: seq, spendUsd };
   } catch (e) {
+    // Stopped, edited or deleted while it ran: whoever did that has already recorded the outcome.
+    if (e instanceof DebateStopped || !(await stillThisRun(debateId, runKey).catch(() => false))) {
+      return { debateId, status: 'STOPPED', turns: seq, spendUsd: await debateSpendUsd(debateId).catch(() => 0) };
+    }
     if (e instanceof BudgetExceeded) return fail(debateId, e.message, debate.createdById, debate.projectId);
     if (e instanceof DebateRefused) return fail(debateId, e.reasons.join(' '), debate.createdById, debate.projectId);
     console.error('[debate] unexpected failure', e);

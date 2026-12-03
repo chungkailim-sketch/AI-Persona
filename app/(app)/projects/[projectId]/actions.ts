@@ -42,7 +42,7 @@ import { requestForecastAnalysis } from '@/forecast/analysis';
 import { buildPopulationSample, createCohortFromPopulation, PopulationRefused } from '@/population/service';
 import { EvidenceRefused } from '@/model/context';
 import { runAdherenceCheck } from '@/run/adherenceService';
-import { requestDebate, requestInsight, deleteDebate, rerunDebate, DebateRequestRefused, type InsightRequest } from '@/debate/service';
+import { requestDebate, requestInsight, deleteDebate, rerunDebate, stopDebate, DebateRequestRefused, type InsightRequest } from '@/debate/service';
 
 export interface FormState {
   error?: string;
@@ -497,6 +497,7 @@ export async function startDebateAction(_prev: FormState, formData: FormData): P
       rounds: Number(formData.get('rounds') ?? 2),
       contextRunId: String(formData.get('contextRunId') ?? '') || null,
       roundtableId: String(formData.get('roundtableId') ?? '') || null,
+      replaceDebateId: String(formData.get('replaceDebateId') ?? '') || null,
       language: parseLang((await cookies()).get(LANG_COOKIE)?.value),
     }));
   } catch (e) {
@@ -520,6 +521,9 @@ export async function manageDebateAction(_prev: FormState, formData: FormData): 
     if (op === 'delete') {
       await deleteDebate(user, projectId, debateId);
       target = `/projects/${projectId}/${base}#debate`;
+    } else if (op === 'stop') {
+      await stopDebate(user, projectId, debateId);
+      target = `/projects/${projectId}/${base}?debate=${debateId}#debate`;
     } else if (op === 'rerun') {
       const r = await rerunDebate(user, projectId, debateId);
       target = `/projects/${projectId}/${base}?debate=${r.debateId}#debate`;

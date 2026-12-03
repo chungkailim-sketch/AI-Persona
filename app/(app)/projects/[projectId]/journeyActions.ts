@@ -18,6 +18,8 @@ import {
   approveCast,
   saveCastSelection,
   requestTranslation,
+  rerunRoundtable,
+  deleteRoundtable,
   JourneyRefused,
   renameCastPersona,
   requestCast,
@@ -116,7 +118,12 @@ export async function startRoundtableAction(_prev: FormState, formData: FormData
   const projectId = String(formData.get('projectId') ?? '');
   try {
     const user = await requireUserApi();
-    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto', String(formData.get('hypothesis') ?? ''));
+    // An edited roundtable carries its own question and categories; otherwise the brief's are used.
+    const categories = formData.has('categories') ? String(formData.get('categories') ?? '').split('\n') : null;
+    await requestRoundtable(user, projectId, await lang(), formData.get('mode') === 'all' ? 'all' : 'auto', String(formData.get('hypothesis') ?? ''), {
+      question: formData.has('question') ? String(formData.get('question') ?? '') : null,
+      categories,
+    });
   } catch (e) {
     return toState(e);
   }
@@ -393,4 +400,22 @@ export async function translateContentAction(_prev: FormState, formData: FormDat
   }
   refresh(projectId);
   return { ok: 'Translating. This page shows it when it is ready.' };
+}
+
+/** Re-run or delete one earlier roundtable. */
+export async function manageRoundtableAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const projectId = String(formData.get('projectId') ?? '');
+  const id = String(formData.get('recordId') ?? '');
+  const op = String(formData.get('op') ?? '');
+  try {
+    const user = await requireUserApi();
+    if (!projectId || !id) return { error: 'Invalid request.' };
+    if (op === 'delete') await deleteRoundtable(user, projectId, id);
+    else if (op === 'rerun') await rerunRoundtable(user, projectId, id, await lang());
+    else return { error: 'Invalid request.' };
+  } catch (e) {
+    return toState(e);
+  }
+  refresh(projectId);
+  redirect(`/projects/${projectId}/simulate` as Route);
 }
