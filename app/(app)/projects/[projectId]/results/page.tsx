@@ -17,7 +17,6 @@ import { MarketInputsForm } from './MarketInputsForm';
 import { PlannerForm } from './PlannerForm';
 import { PlanView } from './PlanView';
 import { ReportExportBar } from './ReportExportBar';
-import { FloatingCollapse } from '@/ui/FloatingCollapse';
 import { projectBrand } from '@/report/brandService';
 import { reportExtras } from '@/report/reportExtras';
 import { completedGeoAudits } from '@/geo/audit';
@@ -126,7 +125,6 @@ export default async function ReportStepPage(props: PageProps<'/projects/[projec
               <SlideDeck r={report} modules={modules} brand={brand} extras={extras} geo={await completedGeoAudits(projectId)} foldProfiles />
             </div>
           </details>
-          <FloatingCollapse targetId="report-preview" label="Collapse the report preview" />
         </section>
       )}
 

@@ -3362,4 +3362,6 @@ export const ZH: Record<string, string> = {
   "Categories (one per line)": "品类（每行一个）",
   "Wait for the roundtable to finish before deleting it.": "请等待圆桌讨论完成后再删除。",
   "roundtable": "圆桌讨论",
+  "Top of section": "返回本节顶部",
+  "Collapse section": "收起本节",
 };

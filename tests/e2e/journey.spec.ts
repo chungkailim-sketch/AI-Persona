@@ -145,6 +145,25 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await openAll(page);
   await expect(page.getByText('AI Persona Roundtable', { exact: true })).toBeVisible();
   await expect(page.getByText('rf.AI Persona — how the engine works')).toBeVisible();
+  // A long open section (the report preview) gets "Top of section" and "Collapse section" at the
+  // bottom right once its title has scrolled away.
+  await expect(page.getByRole('button', { name: 'Collapse section' })).toHaveCount(0);
+  await page.evaluate(() => {
+    const d = document.getElementById('report-preview')!;
+    window.scrollTo(0, d.getBoundingClientRect().top + window.scrollY + d.offsetHeight / 2);
+  });
+  await expect(page.getByRole('button', { name: 'Top of section' })).toBeVisible();
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/5c-section-nav.png` });
+  await page.getByRole('button', { name: 'Top of section' }).click();
+  await expect(page.locator('#report-preview > summary')).toBeInViewport();
+  await page.evaluate(() => {
+    const d = document.getElementById('report-preview')!;
+    window.scrollTo(0, d.getBoundingClientRect().top + window.scrollY + d.offsetHeight / 2);
+  });
+  await page.getByRole('button', { name: 'Collapse section' }).click();
+  await expect(page.locator('#report-preview')).not.toHaveAttribute('open', '');
+  await expect(page.getByRole('button', { name: 'Collapse section' })).toHaveCount(0);
+  await openAll(page);
   await expect(page.getByText('Where Chinese brands have the most room to grow')).toBeVisible();
   await expect(page.getByRole('img', { name: /Map of the markets/ })).toBeVisible();
   await expect(page.getByText('How open each market is, category by category')).toBeVisible();
