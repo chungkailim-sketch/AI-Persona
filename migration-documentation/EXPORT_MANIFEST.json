@@ -1,0 +1,2919 @@
+{
+ "export": "COMPLETE_APP_EXPORT_rf-persona-intelligence_20261208T0100Z",
+ "application": "RF Persona Intelligence",
+ "version": "0.1.0 (package.json); no Git commit exists",
+ "source_last_modified": "2026-09-24T03:31 (original archive timestamps)",
+ "export_timestamp": "2026-12-08T01:09:17Z",
+ "excluded_from_manifest": {
+  "migration-documentation/EXPORT_MANIFEST.json": "this file; its SHA-256 is recorded in EXPORT_AUDIT.md",
+  "migration-documentation/EXPORT_AUDIT.md": "its SHA-256 is reported in the export summary, to avoid a checksum loop"
+ },
+ "file_count": 484,
+ "total_bytes": 12728806,
+ "files": [
+  {
+   "path": "migration-documentation/AI_AGENT_HANDOVER.md",
+   "size": 7459,
+   "sha256": "fcfb9f84e2e728794be3036c41b1146bfa7dc6aed1edd903b918056639c18f77",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/ARCHITECTURE.md",
+   "size": 14127,
+   "sha256": "ea14c0a3343bbe1827e626456ec65dd84b3c711d4cea68948449c4c9dc8d4bdb",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/DATABASE_RESTORATION_GUIDE.md",
+   "size": 3838,
+   "sha256": "755f0f970840cb62a41ce27b01afa082d2af6d993468b3fdf7822dad2c6106b1",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/DEPLOYMENT_GUIDE.md",
+   "size": 2848,
+   "sha256": "39f3258f1d25ada1e7223ea855ef7281d2afc97ae9e8ee8fcd389f5c9074c010",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/DEVELOPMENT_CONTEXT.md",
+   "size": 9728,
+   "sha256": "8169877d7102bfafa4556f677fafbf3b8ed9678feffb22b95174f0880a5f5674",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/ENVIRONMENT_VARIABLES.md",
+   "size": 5295,
+   "sha256": "e91cd0c66ca8860720f0b76fb5fc81b495fc7198d4eccd9e6758f13f2bf855db",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/INTEGRATIONS_AND_SERVICES.md",
+   "size": 7136,
+   "sha256": "e4b067ad2ff2d03b8ef5768cc87adbefbbeb3c157ef275aea8cbbabcb165c94b",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/MIGRATION_GUIDE.md",
+   "size": 6048,
+   "sha256": "35e00090662913fac798cdf652bea377e00ca3a225b841c39a1c9a7afe6ca3f2",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/README_START_HERE.md",
+   "size": 2471,
+   "sha256": "5c12d1920f97af0aac2ee4c95845ac9b5d8dbe0bd8edb49fd6a103b4cb6bcddd",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/UI_RECONSTRUCTION_GUIDE.md",
+   "size": 5769,
+   "sha256": "680103454724f32ccc29d39ad77313d75a071396519a4dbd6b7831e75672ff5d",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/VERSION_CONTROL_STATUS.md",
+   "size": 2410,
+   "sha256": "fe223091e1924dd77895209af8bb71cc7ada3f618d9e50dae8351fb95a9a6050",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "migration-documentation/screenshots/01-sign-in-light.png",
+   "size": 31189,
+   "sha256": "80121f72cfa5b2732db2bc12bbcc4ca4db6f59083f1ff69c1a066caeaf2647bf",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/02-dashboard-dark.png",
+   "size": 94635,
+   "sha256": "c4970003537baccf49a20d522d7540ca55341ef6302f14973cb1afb1ae56eba8",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/02-dashboard-light.png",
+   "size": 99412,
+   "sha256": "b07fe62f9275f83167849d42331b964d9d42e49bab8caed708296bfde8972e84",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/03-projects-light.png",
+   "size": 83342,
+   "sha256": "08ef07640787d5a020ec1b054c5731c622b9f65c755d8b286592edf91d70d15b",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/04-step1-source-data-dark.png",
+   "size": 723424,
+   "sha256": "51255f2477dc0fa113870ceedd12b577a8960d88032bc8735614aa928061809e",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/04-step1-source-data-light.png",
+   "size": 736005,
+   "sha256": "d078f148afba6398d01622ab6d9e301bc85dddedee9f871dbd1ebad315b72b26",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/05-step2-brief-light.png",
+   "size": 351327,
+   "sha256": "1fef72e2eb0976328c5131ce6405fa3fa6a376f60c2df14b7b0b1b9995e5a1af",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/06-step3-personas-light.png",
+   "size": 466182,
+   "sha256": "3917ed6ecb314c11bd4311358d25e678d70dc900b497263ba8cb726e5b6e6b14",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/07-step4-simulation-dark.png",
+   "size": 375404,
+   "sha256": "e66fe8c93b1ebeb71f52f63d8847f34275bb421f6564d759d951ee04cdc6b292",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/07-step4-simulation-light.png",
+   "size": 382660,
+   "sha256": "7465d0015a545ec8ca9debfc2bf9295ed3478223dbd8566831754a1a042e78fa",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/08-step5-results-dark.png",
+   "size": 1218846,
+   "sha256": "ea892aa706c36c612b63e5362eeb7c4945b1f773c557e6f4d37ad7cc267cef63",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/08-step5-results-light.png",
+   "size": 1234743,
+   "sha256": "94fcca93ca524232951d75b63cd2ace7ea7837526c6fd95dcb76f31395722bae",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/09-report-mode-light.png",
+   "size": 677989,
+   "sha256": "c9b427f51eff65cba356409d319c132e7115e9648b057107a70717adfcd4bc6b",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/10-runs-light.png",
+   "size": 64489,
+   "sha256": "ac9b9c5224610d2f757a4c7b0e8235f6b4fdff2d4d5a984602eed98c6095c0ae",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/11-settings-light.png",
+   "size": 120818,
+   "sha256": "aaeca2b7bd4847d11b164749d9bd5085c39fd9b707d65ff7d5f0d53ab896aa84",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/12-admin-light.png",
+   "size": 177548,
+   "sha256": "4febb0bd504e6663463092c9debbccad95d5472f8bc8cf40cc969569d2ab8b7a",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/13-admin-audit-light.png",
+   "size": 1017103,
+   "sha256": "e5b9e60a150203c28db9e49c5ef03ea3fde398cfd3308f5b621cef25b01acce1",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/14-admin-usage-light.png",
+   "size": 168345,
+   "sha256": "5f392dc315bc95f054ef4740afad55f568cb541f865bf4b906737dbc87088197",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/15-placeholder-datasets-light.png",
+   "size": 97447,
+   "sha256": "6c55bb736f446fb2864241fb873fe9785c5f7e5c70a2c2421fab5c376287f27b",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/16-sign-in-mobile-390px.png",
+   "size": 23656,
+   "sha256": "a1543ae85bb6691085a5387d35a3cea951470f81b5bdf94fc9869b29bb5f1333",
+   "category": "screenshot"
+  },
+  {
+   "path": "migration-documentation/screenshots/README.md",
+   "size": 1790,
+   "sha256": "6ef96aadf505707de2e5464143e94c235eb82cacb7cca6bdd9a88ed7c188774b",
+   "category": "migration-documentation"
+  },
+  {
+   "path": "original-archives/persona-intelligence-source.zip",
+   "size": 716491,
+   "sha256": "6b07097b51fc19986529ffb0bafe787486e135d7b0b524f492dc49bb8bd87cad",
+   "category": "original-archive"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/.gitignore",
+   "size": 118,
+   "sha256": "f579cb0450d3a6ee9896f5d882ca1aa000798ae8a5adf92c68c59467358200a1",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/RUN-LOCALLY.md",
+   "size": 10519,
+   "sha256": "901a2e4a3c90554b672888f8f53be594369bd951b00c8524de49972140e8823e",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/audit/page.tsx",
+   "size": 2711,
+   "sha256": "e85f92c27349eb2b0b58e76a9e7871e7562fec682156981395d7b99ba043f793",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/domains/AddDomainForm.tsx",
+   "size": 1537,
+   "sha256": "bc918ec5666c584d5598b649002d416eb50ee8444cd66c8affe11c0454413a09",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/domains/actions.ts",
+   "size": 1387,
+   "sha256": "eb0093c973114ab8454a54a5306dfbd561c0377a1dd389ea134667c8702b4e59",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/domains/page.tsx",
+   "size": 2683,
+   "sha256": "58141206073aef8812c92dccfbe0aae1a67573788d9ae62ae81a8d41078f527b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/jobs/page.tsx",
+   "size": 6190,
+   "sha256": "f51bb065b2e8177e1c21e8f0f37256dcbf403b67b65ce70a5ea2f3b4e85b52db",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/layout.tsx",
+   "size": 1987,
+   "sha256": "daab9bdb1dad6294957596f3b65c1493caf564ee3188914cc6e239d8ddd9cad5",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/page.tsx",
+   "size": 3655,
+   "sha256": "f1c200e431b1d171e7713381d7f54c5a2dd537edeb61c7136c7fdd6ee4c55140",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/usage/page.tsx",
+   "size": 9005,
+   "sha256": "1544107704486cd92416f298e5ba1a6fbef26de38c309f0fa8602af3af030dca",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/users/UserRow.tsx",
+   "size": 4006,
+   "sha256": "3411e467938ce4ad513d67af73e64bf4aba68dfaa7d310ea9eed0016ae6fa2c3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/users/actions.ts",
+   "size": 2209,
+   "sha256": "d7366f001d17195fb76b1ac936d77da6d911682526909e1288f4cc015cb8e0bf",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/admin/users/page.tsx",
+   "size": 2091,
+   "sha256": "4eb8846fab36d0c7d7629da3fc1470d4ba20de8b66ac9a412d8973fd5e0ce973",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/dashboard/page.tsx",
+   "size": 3783,
+   "sha256": "8253d6d7de714abe5aada6ca0ebe368bb9c46a8aa1820a2f0d47e8eac95f23fb",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/datasets/page.tsx",
+   "size": 748,
+   "sha256": "2819a345bb930568ca617068039ed705dbca4f378ed12558f7da5b33736fdd82",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/layout.tsx",
+   "size": 1380,
+   "sha256": "0e7baf23a037f12ad29364af0b7cfc5a33346cbc8a0586ab74b0af56dcef76b9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/methodology/page.tsx",
+   "size": 606,
+   "sha256": "5bd295562ccd5c974a33cace1e4a925b2a40e00b7bf07a2a0866beb6303699a9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/personas/page.tsx",
+   "size": 594,
+   "sha256": "fe59434049c1263030d8f1d4ea5f30642f2411792e0fda6bdb0593676e38a6d5",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/presets/page.tsx",
+   "size": 473,
+   "sha256": "5aaeea86aa4956b1c7e2fb6d1d6c203faa54caa03cf138cfc47329a9927572cf",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/NewProjectForm.tsx",
+   "size": 2088,
+   "sha256": "b314ff1416f6fe24bcce49218e6db4f171c0b79d65ea5e32a8d7a52b66454578",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/WorkflowNav.tsx",
+   "size": 2490,
+   "sha256": "dc499eee87e9bad5adb518fd714eef69121f95832261545baeed98abe86859f7",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/actions.ts",
+   "size": 12315,
+   "sha256": "03d704512176529136551dcc5213d835ce96b466b77ef01d441492db30247fb9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/brief/BriefStep.tsx",
+   "size": 15088,
+   "sha256": "4a338d65e0af569ca875720fdc0e5ddb788585957fefb2dc250de5c3617a0365",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/brief/page.tsx",
+   "size": 8532,
+   "sha256": "b3a02873678c7992c97ec15044ca95ed994737e0fe61c18e81413ccbf4728825",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/data/DataStep.tsx",
+   "size": 16463,
+   "sha256": "306a2276708631e3bc00f49471dc2d0af6b5bd6942d703e3baae3981626ece16",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/data/page.tsx",
+   "size": 13601,
+   "sha256": "1d75a4dff13491a70868bc7fa8234cd56049cdec8c1002c3159a3f58a1f168ea",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/exportActions.ts",
+   "size": 2260,
+   "sha256": "315d769188ed3d8723a657a3c2c08faf8a15b916b6acb83678eeaa47d904c305",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/personas/PersonaStep.tsx",
+   "size": 8685,
+   "sha256": "81d29aa7ed34c1d9ee86cc97100a56ec05ea2b086edc1d8530ade0e05078473f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/personas/page.tsx",
+   "size": 6561,
+   "sha256": "2771be404f76004436c273215d8731956ba71cf04e090732e93f6e15e5279fc9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/results/ResultsStep.tsx",
+   "size": 12157,
+   "sha256": "d9e09a4a60a576bb425a072a8dcf9f17332597dbe1fcfea1779740f76e14756c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/results/page.tsx",
+   "size": 15084,
+   "sha256": "6dc6d5aeb53f788f3a894a6e0117d2aa07db243b19c795dc3c6f647514ce6154",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/runActions.ts",
+   "size": 5258,
+   "sha256": "1f8744ef96a5ba053474bda0fe4e077b7ab91ba5dbbd7c11174c97fb89236e68",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/simulate/SimulateStep.tsx",
+   "size": 9656,
+   "sha256": "7ad1880f999b1f6d51f571b039c8e6359494fe2ea59b28024ccb7564b00c3871",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/[projectId]/simulate/page.tsx",
+   "size": 7462,
+   "sha256": "87e9092a0c9914e47b21f88490dabcbec7d925f86e9c248197ea48000ace28af",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/actions.ts",
+   "size": 1544,
+   "sha256": "972995f765cb9dc9f982a857159e90edd450caa019519877d5c043efdd9ba242",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/projects/page.tsx",
+   "size": 3096,
+   "sha256": "3a4aa6a136efae103eba58ca4acd6fa774759fdbc31835b1acd2ddf6c427f33b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/reports/page.tsx",
+   "size": 593,
+   "sha256": "7530df184cb790d23a73425d2df2022a3fe7ad0dde2ee216d4347b67a320fc84",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/runs/page.tsx",
+   "size": 592,
+   "sha256": "92f800570931e8848e6df2d7bc0d86daa519bc0b16add3ef74cf4858a64dc5be",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/settings/actions.ts",
+   "size": 1337,
+   "sha256": "4cc61928b2a2cc842d5b2cd7e2b2c17dc37444bfb2d0c0b7cade489cce6b3abe",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/(app)/settings/page.tsx",
+   "size": 3708,
+   "sha256": "79d057b97d00eaaf4f11f22e5bab8a9ef322c609e782a4e945f96118cfb5429d",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/api/auth/request-code/route.ts",
+   "size": 7830,
+   "sha256": "fde7ccb1d5fdc9cfd2cd764b6bfa2249522bad6ebca2172775ec72cae5be205f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/api/auth/sign-out/route.ts",
+   "size": 966,
+   "sha256": "ee794beae9f10b3d420cc7d79e14871ceefbf4d329d4c9e72b5b761289c7513e",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/api/auth/verify-code/route.ts",
+   "size": 5972,
+   "sha256": "cd6587683c1a5b83c5803593d4209229832ee043079ce015a1f47d51dba70f11",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/api/health/route.ts",
+   "size": 954,
+   "sha256": "f709699e5698c073b53985fb19f2b51dfd108f8849501deeb26b3193fe054042",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/error.tsx",
+   "size": 1399,
+   "sha256": "c492067856824b1a65f6571d8eb24bc31bf860ed47fdcd20d2f977a76054b6ba",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/globals.css",
+   "size": 6053,
+   "sha256": "e5200e737e46467720365faf9aa7adc8cb00a8b21e5f63b327abee241fc9243e",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/layout.tsx",
+   "size": 549,
+   "sha256": "a787a910a0d4491922102a4caee7d00da13fcef53725576563b6380e26cf0cb3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/not-found.tsx",
+   "size": 787,
+   "sha256": "d5a580da1253ccbdda1881ecafa10a3e0366dc23c8f5126f8c19c16b6c6acda3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/page.tsx",
+   "size": 3250,
+   "sha256": "b6abcbd651de523255adfe19ff8c4bdfcd631f03bc2dc7808725350e15f31d93",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/sign-in/SignInForm.tsx",
+   "size": 7273,
+   "sha256": "b0651acf44d4e926cb61d4ef75e8f245335e227403c9882c73dcb440095009c0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/sign-in/layout.tsx",
+   "size": 191,
+   "sha256": "3d0ea6d76eda66a02dbde82678a4be9e57f5f91f6bd34b221b2460c4fc7631d8",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/app/sign-in/page.tsx",
+   "size": 1090,
+   "sha256": "385cc91beb9f06dd386a59b265377f01bc010b12c49e2ce9f7b31c80211d70d3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/docs/README.md",
+   "size": 2086,
+   "sha256": "7abe814a4ad060173654b0e47e071d4fb23a252233187a09d2f366fec5e986f2",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/docs/framework-notes.md",
+   "size": 4264,
+   "sha256": "11b7004b6d4df5daf38b0092a06739cf4b37ed129fb42cfb7e85263cc0ea9a88",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/docs/phase-status.md",
+   "size": 25795,
+   "sha256": "539d31f7aaeb4093c9570d96de7e36cc39f97d733d21e2dfd5fd3a1c1c309eb0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/local/docker-compose.yml",
+   "size": 663,
+   "sha256": "25192250c3db43b5b12f4686285789c51e40bf69d54fae98c17f4f7542a04d5c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/local/setup.ps1",
+   "size": 10465,
+   "sha256": "002e7060caf467b66d1d8b8f39375a3f98c86de0827564f1f7bcc1767e76723d",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/local/start.ps1",
+   "size": 2041,
+   "sha256": "eeedccabb0a1d8a5ea7254dd10a32c5c0f9a303ac358dcbf90f84b045c95a3f5",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/next-env.d.ts",
+   "size": 296,
+   "sha256": "0f70629890b72a0a82e91972cc032c04b658b26c265373cb711cf576bfbf8fcc",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/next.config.ts",
+   "size": 1182,
+   "sha256": "94f2b7f59a869058973dab68e625d2007fde964b5871a3271587d8afdc97ab55",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/package-lock.json",
+   "size": 318797,
+   "sha256": "1f92a9a16aea60c928b76c6b8559d4286342cce520919c10d68e0810de589955",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/package.json",
+   "size": 2449,
+   "sha256": "bee60f9feba33597475d72a57fa14d392e8a0a8cb369c597397bb750bdb499ca",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/playwright.config.ts",
+   "size": 1354,
+   "sha256": "97cdf70b28571300a4b33d92710ae73281888d0c0baeeeeecc3bb677fb9b48ec",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/postcss.config.mjs",
+   "size": 67,
+   "sha256": "08910ce1d5cd87d2167e9c78b77262bf985b3f07dc5037ff745ecd6a759fd0c0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma.config.ts",
+   "size": 713,
+   "sha256": "4ef94b1e1377371efd3a0ff5cdbc065ad647a6ff09fd7abd41b2c0488e300594",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/migrations/20260916211445_init/migration.sql",
+   "size": 40200,
+   "sha256": "9ed425ee8d3ac58bde13c7bcdde65769dd9d0303f61e04be09aebcf234805f50",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/migrations/20260916211803_feature_flag_locked/migration.sql",
+   "size": 96,
+   "sha256": "0d8787271cddf02edf23372664e6864580587f7afc18f05c75668a26ff855aef",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/migrations/20260916222030_brief_locked_status/migration.sql",
+   "size": 58,
+   "sha256": "9bd65209ffa35d8935e9ae8c99f321560f8c2798ac174577a8fc14ad332d7214",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/migrations/migration_lock.toml",
+   "size": 128,
+   "sha256": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/schema.prisma",
+   "size": 31784,
+   "sha256": "75916f8659e5ef24e84f5229196d037cf542f9baa6d28345da5c49fff5123fb3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/prisma/seed.ts",
+   "size": 4095,
+   "sha256": "09080a8cf6565583166c2336aa702becc338380c55ca9335868b967a45cb1f71",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/proxy.ts",
+   "size": 3786,
+   "sha256": "6a8a47dc514747b76b59be486f25ee36333fc30e9639444cb0fcd1939ccd805f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/scripts/demoLoad.ts",
+   "size": 4563,
+   "sha256": "5b221168ae10645b538fc7c5884f392151f9dc125badf2b1789dd5b3f9e30109",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/scripts/doctor.ts",
+   "size": 10817,
+   "sha256": "7728d7b690963af16f39c8f182c686c049eea910f0ab1120bf30810c535889a7",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/scripts/exportcheck.ts",
+   "size": 2102,
+   "sha256": "a80e27a075ae44f2ce646ad3e09a9923d6ba89569b2802e8f3238cf53abf8774",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/scripts/walkthrough.ts",
+   "size": 1725,
+   "sha256": "ab46502d912835ae4a1313093fb5e50a2600f1bab236b580bdc098080c308544",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/scripts/walkthrough4.ts",
+   "size": 4337,
+   "sha256": "6d1aeb4cea8532a08c9ed637c784808c592f88d5b8fb4c4ef34dde6f8cb606cb",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/config.ts",
+   "size": 1042,
+   "sha256": "d9edd16107717de5fc9ae4a99c3e6a8f3c080160b58507ac3928102a71ae4883",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/devBootstrap.ts",
+   "size": 5002,
+   "sha256": "8d7248f0e30afec10baa4c0d4fc28533f5cc250432f34be2d2918732c80f671b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/guard.ts",
+   "size": 3193,
+   "sha256": "0f2e61c43bb110ee23fe5b890847f5ef335fd489d8496a5c8415abef0bf4494b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/otp.ts",
+   "size": 6900,
+   "sha256": "2d19263e9134ad3581152837d4f964ed44f43117dec5d49c83dab04586e75e04",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/permissions.ts",
+   "size": 6989,
+   "sha256": "cfe1c2448363060bc4d254d3b4176044657a2e9b7f70244b1f1f6deaf5aa58ab",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/rateLimit.ts",
+   "size": 1903,
+   "sha256": "64378a37ba9c4c49404b6376250483cec953e68c611d438ca61e5427cd5ba6db",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/auth/session.ts",
+   "size": 4702,
+   "sha256": "de145ef8ec6e2ac108ff2eb9af570d7ac093ff197ef0ee70c1430f8a8695a846",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/demo/mintel.ts",
+   "size": 10050,
+   "sha256": "8eb3b7b0b2c5897a0ee06f5ea4979b08a2798f71ae91d0e5f8ba2667df3e3c65",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/demo/provision.ts",
+   "size": 16630,
+   "sha256": "61afffd790cfda0b39146c3432c31b11122b0f9a9d7a092da3f49764a75e74f0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/email/adapter.ts",
+   "size": 2902,
+   "sha256": "29ed4de52da295b37e2fabedbd448ba59a1a91f975dc4c73f8f26a8005d96e4f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/integrity.ts",
+   "size": 11309,
+   "sha256": "42a6d299cb87e4d4514672d9811d0f754c71b00c276ee4e10bd5fac5687e017c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/limits.ts",
+   "size": 1090,
+   "sha256": "cc60b2bf5c6c066680cc59a13cce0a3cb9a94dbdc574da70f6fc709f544b966f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/parse.ts",
+   "size": 11595,
+   "sha256": "22eef2032318c143547ab6f387ea9de432aeed2da8a17e834280b6c9aea77e5c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/pipeline.ts",
+   "size": 11976,
+   "sha256": "6848bda66a4dff78aad0d18ae979f4b679976b33f3f37f7ea9e53d85f965d651",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/profile.ts",
+   "size": 7637,
+   "sha256": "31cce532ce41a349f19f0233618d41bbffe5b7c6ee73e65bc347462a689ef39a",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/quality.ts",
+   "size": 4776,
+   "sha256": "92df8e1f1ba804b539b3b206993473ffbe86e918717565b914a1a9bc01b8f4d0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ingest/sensitivity.ts",
+   "size": 4922,
+   "sha256": "157f563eec53fb6883384a63bce144e5c704f74bbd513afb74b356ab4fa7f42a",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/lib/audit.ts",
+   "size": 3507,
+   "sha256": "b6b875b4d5f28cac786e72a2d915125972b76ca4fc5ef73930b643c1f666fd89",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/lib/env.ts",
+   "size": 9122,
+   "sha256": "51bc1b06c743738882fb3502e8a3183db361c4ea69c6bb588f64770cb5fa899e",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/lib/prisma.ts",
+   "size": 1989,
+   "sha256": "558194ce53b371e49d449a451c3dd9512b86baab8165d7c5ce248c1570953bcd",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/lib/request.ts",
+   "size": 974,
+   "sha256": "9672d7f298a5dfb8fe7654cf653ecf1f5fce5e4555ca74ad9c21c86c0e2ca1e2",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/lib/safeRedirect.ts",
+   "size": 709,
+   "sha256": "627d84c640b0c3ab363d895c7b8e964c8775cbb63de7b2142b55a9a83d2a3c51",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/model/anthropic.ts",
+   "size": 3998,
+   "sha256": "3b1be166283697da0d53fb10b08e2d7dc4706fcbeb03bdd7f24993d4e6081a81",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/model/client.ts",
+   "size": 6292,
+   "sha256": "a5afc96696be8d776b49c9404ebf2c5402f6afab79c423923f293f14f09990db",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/model/context.ts",
+   "size": 8787,
+   "sha256": "81d29506375ace45c0ba28d4b78d3242b37719feb898d45542ff0ea917daca8b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/model/mock.ts",
+   "size": 4410,
+   "sha256": "15f67a512305a028872605bd8956bfaee8c894426e14cc2a62f2b4958489550f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/model/provider.ts",
+   "size": 5658,
+   "sha256": "c8c877e454c097db37f315a992403748a20529da825276641750ea37f762fd28",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/queue/queue.ts",
+   "size": 7005,
+   "sha256": "c164e4a0429004a8d49187b976095b094e8feaeebd2896709f11c63f30956485",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/report/assemble.ts",
+   "size": 14040,
+   "sha256": "4f20f98004fead4c9ffe16dba63816f3692ac329da40092a27582a1e24d0d371",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/report/claimCheck.ts",
+   "size": 11009,
+   "sha256": "009528315028cf8c277cd17d0c84454ba43ad344ff52cfc4bde041a7b0aecc4c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/report/export.ts",
+   "size": 7773,
+   "sha256": "32d3dacc1827acf21ef400d65996790eb74b6ac189543b93ddee0ec0b0937996",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/run/antiHerd.ts",
+   "size": 8010,
+   "sha256": "424f383bba5e0d6d42182bad57a4dae857d4df5c9acaaaf7336158467214ef0b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/run/orchestrator.ts",
+   "size": 35813,
+   "sha256": "0255c2ab48ec62bce745197d6a5bfd9d0af4787969ac3b36fb4f08f191c6a95c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/run/schemas.ts",
+   "size": 3116,
+   "sha256": "b9fecb4a1329a32c203996573f986e8b8450bc7be8e28e4270eb138a26e805a0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/admin.ts",
+   "size": 6780,
+   "sha256": "c121edad9912e3d3e811734c6c8a3a497950938301b1e370057e98a95a254669",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/brief.ts",
+   "size": 13878,
+   "sha256": "965ba81572eeb03031257c3000f7cb4fce2503b0885fa537d3d8f714ad7e503c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/datasets.ts",
+   "size": 8693,
+   "sha256": "66105108bcfa37a6cc721b39073b73506e78b13de79c015c666cca3225ee3321",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/governance.ts",
+   "size": 10084,
+   "sha256": "2924ee60e2416f64f4c97938653cfe0beb0ea2ebcc943046b71317a7cb2388d1",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/personas.ts",
+   "size": 15573,
+   "sha256": "693b277be1beee9ec863442df26a9ecd56964251eda1b75de13abd8dcdcf1f8f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/projects.ts",
+   "size": 3715,
+   "sha256": "1277e365b65420def88513338314f96d7080e11e0b43c9d55f5cf5b852770f72",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/server/runs.ts",
+   "size": 13125,
+   "sha256": "39e14f8922341af74e489c05ff4c9f00e569e1b0a7590f6dfb3ff452865c06e6",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/storage/adapter.ts",
+   "size": 3151,
+   "sha256": "c2490c8ecac2f191fe4896f4fd8609e8da53fabd1051448d56baacdb85198f14",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/BuildStatus.tsx",
+   "size": 2370,
+   "sha256": "3a0e1b9368f0f524018b012212a9111afb498f01ad4061bea2d068647383dece",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/HydrationMarker.tsx",
+   "size": 582,
+   "sha256": "2edf5d1200a312e5a609203f59203b7b6d341b2c2b50adf6f757054a28c06c1f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/cn.ts",
+   "size": 166,
+   "sha256": "0c97f5ec0478867d5369a4369f811e1b779c7f2548f671ef252f1503a6392d9d",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/forms.tsx",
+   "size": 3469,
+   "sha256": "c146714fae2ab27fa6ea5455376fda3944d9ead1dcb67c304291ce7e7089650d",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/shell/SideNav.tsx",
+   "size": 1428,
+   "sha256": "5ceb74f2300cd94944852da5bd80025707e859942874afd36426ad93f40344dd",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/shell/SignOutButton.tsx",
+   "size": 690,
+   "sha256": "dae5ef7cb1169436ef7d8d9e558a15ff972763e9c280fae3c0d3cd401e5e62eb",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/shell/StepIndicator.tsx",
+   "size": 3608,
+   "sha256": "267396241fa7f64bac58b5841f00f548ceeee8a94ac3394bf69b255cd3160955",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/shell/TopNav.tsx",
+   "size": 2237,
+   "sha256": "a20729be066b611940969b892a9b2cf55a70736bac0128c23f407bea8b2ac9f3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/src/ui/shell/steps.ts",
+   "size": 1282,
+   "sha256": "c14d953800fa903de423c2e6f03330f02753aa208ff7f84e1deeb40c485aec9b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tailwind.config.ts",
+   "size": 1786,
+   "sha256": "50e9840f9e8a19d427e26a1714257fc9d4c72c04f3881de00ca5a8f4686b7f84",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/accessibility.spec.ts",
+   "size": 2822,
+   "sha256": "3fd73202bdeb48ca05d829b7e5a7589f6c583e304187264bd58e680d8be74e46",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/auth.spec.ts",
+   "size": 5591,
+   "sha256": "233d00c82bcd46cbc8eb4d951ffef887283ad5fa2200fa7fcaa7a24073e8bc47",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/fixtures.ts",
+   "size": 4326,
+   "sha256": "66c713d3423750579ab1f5a1abbb5072cada0fe27e0d1c10eb2951bb1ccf4cf9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/results.spec.ts",
+   "size": 8557,
+   "sha256": "35415e4f5aed397ac88093ef0602b9cdb4d52d432f6de66d64d8a7d7a2b6833a",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/simulation.spec.ts",
+   "size": 5476,
+   "sha256": "0ae3a3c542132c50a382c3e32042f87de4408d7b7eaa704483d0e7145258e170",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/e2e/workflow.spec.ts",
+   "size": 8975,
+   "sha256": "6539cee2597569c6ae794601332e7817b7ec49263eea9c636c99b5af65c5018e",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/authorization.test.ts",
+   "size": 7652,
+   "sha256": "78ae2af8a3727614a9a0ca97d83c665812f9f19725d99b6ea9552993545b8728",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/demoProvision.test.ts",
+   "size": 5556,
+   "sha256": "7e14e22b5ac5fcb99f0a031685c94a79a2deb7228f2a4adcde34f64f4a9169f9",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/devBootstrap.test.ts",
+   "size": 4834,
+   "sha256": "61813ac2970ad4d896db35e5bf3c4121b919bc3aa9b981b8b25a59a220a01708",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/governance.test.ts",
+   "size": 17242,
+   "sha256": "782b56e8691d8af396c2a1ebe9b4d6c688abe739f9314ccefea7d56e84328683",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/helpers.ts",
+   "size": 2095,
+   "sha256": "cab3f00d280df68f848744d6198139f04e46c32e52d1059639cce62885a2303c",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/ingest.test.ts",
+   "size": 12358,
+   "sha256": "826e91695042927a5646a877ae3a2a360121ecc1054a3729c6989395d46ead04",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/otp-flow.test.ts",
+   "size": 6183,
+   "sha256": "dc3dd2fbae32e5b8d5e714ed5dc5c967607931584e5d5692ca71713a910224b6",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/queue.test.ts",
+   "size": 9290,
+   "sha256": "d9ca6dad07c3ba9175e36e85b1e02d3c97ff97ba15952f104077f33025eddd4b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/rateLimit.test.ts",
+   "size": 3514,
+   "sha256": "fad761fe85726f5e67afc8459036df69d32583cc30904b00d1fe6cdf59ca5310",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/report.test.ts",
+   "size": 15355,
+   "sha256": "920ab860995adb6e64f40ba6e4e46d4f349fb4d2f3f76ff9dafc081a280f6cbb",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/integration/run.test.ts",
+   "size": 20908,
+   "sha256": "c3e81db51fdfd14cbcab76faba4aa14ce94ccf302b4711c63e031bb01c4ef056",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/setup.ts",
+   "size": 483,
+   "sha256": "a0be65621dabd80c2359212874c9ed8ac6456e6986aa0d83d24a3f7c80c230d0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/antiHerd.test.ts",
+   "size": 5013,
+   "sha256": "3dbb8ac2cebf249bc9dc1a2a2b630b5a57f52dce307b960340caa85d4222385b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/claimCheck.test.ts",
+   "size": 7940,
+   "sha256": "54e3f0dc0df1a5bf6031078d7c29830f27adb6a3c27cf771ec99c48e73e7d5c5",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/env.test.ts",
+   "size": 4623,
+   "sha256": "3dabc170269e296da1778e04512cf9c63821f94be201d3a051919ea81eb2edf0",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/integrity.test.ts",
+   "size": 7277,
+   "sha256": "24aebf703d4349dbc706e13db75690df4744763a8175e4b3741a0633caa59512",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/mintel.test.ts",
+   "size": 3469,
+   "sha256": "1715ae473d81084b46c514816f5e65ed8eed3fa57830d6e96685c74fd350c106",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/model.test.ts",
+   "size": 9522,
+   "sha256": "e30cfed1c097a5f6497946477a2bddb9b5598313c0765fc6abd472c543382c7f",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/otp.test.ts",
+   "size": 7502,
+   "sha256": "1db1b5b44f0f159216e943d63b33ab23ba6cad8f18dcd2b071385c457c4057c3",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/parse.test.ts",
+   "size": 4128,
+   "sha256": "63b553d908324efc270dc22692ad0d3fe0376a8292d226001991cfcd8f27e344",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/permissions.test.ts",
+   "size": 5115,
+   "sha256": "4ce71b25e17dd47dd01825ea4777031f7c10998a413f41e1005724c77df32f1b",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/profile.test.ts",
+   "size": 3247,
+   "sha256": "59d2bd67a15f5e1dcf3763afb880dbef12a8e0af185389236c09c2c7186a3b2d",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/quality.test.ts",
+   "size": 3586,
+   "sha256": "a427d69d39a726997394e916a16e9603f5fb9873b355e00304fe5f8e40316723",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/request.test.ts",
+   "size": 1339,
+   "sha256": "0eb7609f2f7df69b89e1da08931705d0a4a736b046c67cfb4dc32835c3df5beb",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/safeRedirect.test.ts",
+   "size": 1190,
+   "sha256": "6f16ed45bda4523ee832b9fe4114882258854fb132652ed20cf2bb0a46a92427",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tests/unit/sensitivity.test.ts",
+   "size": 2291,
+   "sha256": "5fe8f3097995a6214e48accc36cf5eb8cf4c7371e8055c7f3868f5b046198fdc",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/tsconfig.json",
+   "size": 962,
+   "sha256": "c7d182b2a2108ccae73f2dc78d74e6b1d35807d177386f68a1d2f5d3bf1482ad",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/vitest.config.ts",
+   "size": 517,
+   "sha256": "4aff4c3012a333d5818c9665ed22e0d2859a667b4113221b4916a83d5fa7eada",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "previous-snapshots/rf-persona-intelligence_folder-copy_2026-09-20/worker.ts",
+   "size": 5970,
+   "sha256": "21ea66441d5c9ad62dc982868d660b345bf2738d594033db5e4ef27075bad7f4",
+   "category": "previous-snapshot"
+  },
+  {
+   "path": "project-context/E2E-test-report-2026-09-23.md",
+   "size": 5396,
+   "sha256": "dbb56818d2da97eec0543d5370ffe64ad3d2828d52c0911620a87c4816d04442",
+   "category": "project-context"
+  },
+  {
+   "path": "project-context/RF_Persona_Intelligence_PRD.html",
+   "size": 275590,
+   "sha256": "7ba37662b0395166a09ce95111bdcdeaa611fb14f4631a71470dc87037059ad8",
+   "category": "project-context"
+  },
+  {
+   "path": "project-context/RF_Persona_Intelligence_PRD.md",
+   "size": 200369,
+   "sha256": "e04b91e9ab1597e38c58837286a7e5fdfa22518c50e885e2751844ec54594835",
+   "category": "project-context"
+  },
+  {
+   "path": "project-context/RUN-LOCALLY_project-folder-copy_2026-09-20.md",
+   "size": 9094,
+   "sha256": "d2b7b63aa46d041fbf6058a35741efc8764a165a66d174e15237b6b35bcdab80",
+   "category": "project-context"
+  },
+  {
+   "path": "project-context/integration-plan_earlier-draft_2026-09-22.md",
+   "size": 17336,
+   "sha256": "9bb1925925bde59e72ba6e049a8273f1957b0b5fd45f68ca71757bcc685af5dd",
+   "category": "project-context"
+  },
+  {
+   "path": "rf-persona-intelligence/.env.example",
+   "size": 4033,
+   "sha256": "286555e06b791d3746c4c0951ac2e984e74ef47e636681cceab5e5f6dcf3093f",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/.gitignore",
+   "size": 133,
+   "sha256": "91e6ed1249148be0184a257c807ccc304e973f54bd7c22b82f4179fa437aab54",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/README.md",
+   "size": 12,
+   "sha256": "a7862d8fabbf236d5f1703df67f50ee4516565dd518bbe03fe4af971f1e999d7",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/RUN-LOCALLY.md",
+   "size": 11162,
+   "sha256": "dca929279ec53ceec1315a24d889c4d6f25fefb12fde48ec607054a9686bcc76",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/audit/page.tsx",
+   "size": 2770,
+   "sha256": "9268d236aa3256b83345ad40e247ddeeadb12eb13c083a2ef156d05cc30a2d2f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/domains/AddDomainForm.tsx",
+   "size": 1537,
+   "sha256": "bc918ec5666c584d5598b649002d416eb50ee8444cd66c8affe11c0454413a09",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/domains/actions.ts",
+   "size": 1387,
+   "sha256": "eb0093c973114ab8454a54a5306dfbd561c0377a1dd389ea134667c8702b4e59",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/domains/page.tsx",
+   "size": 2683,
+   "sha256": "58141206073aef8812c92dccfbe0aae1a67573788d9ae62ae81a8d41078f527b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/jobs/page.tsx",
+   "size": 6241,
+   "sha256": "131816f316cba5329c0af2be4ecf7b3a1dc94b711c60b5117f3cb06aab97d897",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/layout.tsx",
+   "size": 1978,
+   "sha256": "00af75a8f0e0c92a71bd3c33567ac40203113b41b4ce49620ea72a680571aa6f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/page.tsx",
+   "size": 3655,
+   "sha256": "f1c200e431b1d171e7713381d7f54c5a2dd537edeb61c7136c7fdd6ee4c55140",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/usage/page.tsx",
+   "size": 9057,
+   "sha256": "4eda86b71a83e4df1849fd625662ebea32b497feaea62e01bf6d8a6cb1eb02a6",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/users/UserRow.tsx",
+   "size": 4006,
+   "sha256": "3411e467938ce4ad513d67af73e64bf4aba68dfaa7d310ea9eed0016ae6fa2c3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/users/actions.ts",
+   "size": 2209,
+   "sha256": "d7366f001d17195fb76b1ac936d77da6d911682526909e1288f4cc015cb8e0bf",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/admin/users/page.tsx",
+   "size": 2091,
+   "sha256": "4eb8846fab36d0c7d7629da3fc1470d4ba20de8b66ac9a412d8973fd5e0ce973",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/briefs/page.tsx",
+   "size": 2275,
+   "sha256": "38676bc1375ddee764b49a03cefdf5944c4d0d570a474064f5ebcbc1581fa1a9",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/dashboard/page.tsx",
+   "size": 3774,
+   "sha256": "de74e352fbda9f497a0a14ab506c79e9defc9b996df8d1fbe7794b9861bb83bf",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/datasets/page.tsx",
+   "size": 748,
+   "sha256": "2819a345bb930568ca617068039ed705dbca4f378ed12558f7da5b33736fdd82",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/layout.tsx",
+   "size": 2279,
+   "sha256": "73b3d6831c03ad245680e715bcff4f6171b1b59342717dcc0dceba150a58657b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/methodology/page.tsx",
+   "size": 606,
+   "sha256": "5bd295562ccd5c974a33cace1e4a925b2a40e00b7bf07a2a0866beb6303699a9",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/personas/page.tsx",
+   "size": 594,
+   "sha256": "fe59434049c1263030d8f1d4ea5f30642f2411792e0fda6bdb0593676e38a6d5",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/presets/page.tsx",
+   "size": 473,
+   "sha256": "5aaeea86aa4956b1c7e2fb6d1d6c203faa54caa03cf138cfc47329a9927572cf",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/NewProjectForm.tsx",
+   "size": 2088,
+   "sha256": "b314ff1416f6fe24bcce49218e6db4f171c0b79d65ea5e32a8d7a52b66454578",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/WorkflowNav.tsx",
+   "size": 2169,
+   "sha256": "61716c1d95fc7a2b104dec9142642c80928b2ebcf3c3673d641b5958d895c416",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/actions.ts",
+   "size": 16949,
+   "sha256": "57d78067453c88de493974a882e9265a5aa2526841e4b10c684791dc6195abcf",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/brief/BriefStep.tsx",
+   "size": 15088,
+   "sha256": "4a338d65e0af569ca875720fdc0e5ddb788585957fefb2dc250de5c3617a0365",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/brief/page.tsx",
+   "size": 9517,
+   "sha256": "f43818b7a7f402607370d30b2927b4ce50de2eec5a27bc831910b15861c40bc8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/data/DataStep.tsx",
+   "size": 17636,
+   "sha256": "80d849ec22ee3ddb5d99a01ecdacc53ad3868ff9283f339b5ee7a83ddc54b453",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/data/IngestionMonitor.tsx",
+   "size": 9437,
+   "sha256": "7b45f83cca7d4cb63ebb98191f115ca7958cd910041b9cbe83c3b23740c27847",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/data/TrendPanel.tsx",
+   "size": 15855,
+   "sha256": "313ea779a32c6bbf3b690f114a0704dd6f4a72aed1581cc9b47889c38cdd8d00",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/data/page.tsx",
+   "size": 19838,
+   "sha256": "5f463f000a62d6874aad665a4a85d847f3bbb22c31a1f45158abda3d2cbb3722",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/exportActions.ts",
+   "size": 2260,
+   "sha256": "315d769188ed3d8723a657a3c2c08faf8a15b916b6acb83678eeaa47d904c305",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/personas/CohortDashboard.tsx",
+   "size": 4733,
+   "sha256": "c0ffb2dfa54e0796582571cdb2fee9c1663826463667ee93127074a78d6304a9",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/personas/PersonaStep.tsx",
+   "size": 9019,
+   "sha256": "e22bf6300537ee5235e9dcc2bde644bc6d83c04da378ce76b3a6b43143f2deca",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/personas/PopulationPanel.tsx",
+   "size": 8002,
+   "sha256": "5d43e9a2a52ca0d5d02c8e0cf58cba93fe6051c8a9004362879545be91e72f41",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/personas/page.tsx",
+   "size": 15867,
+   "sha256": "db9b355217452dfa669844d8fea4cd2e843109485b8c85adea846c4293691fe0",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/results/ResultsOverview.tsx",
+   "size": 9512,
+   "sha256": "227e90c76aaae0718127eb803b4b426c82c5b264190939f0b070fa59fee30aa8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/results/ResultsStep.tsx",
+   "size": 12221,
+   "sha256": "71a52faa0038ad30aa3df000f4e8052e0ea68cdbd905cfe16905fe910fa8295d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/results/page.tsx",
+   "size": 16082,
+   "sha256": "d076f9f1f4471568b583d3f82fe588045ed9e286d6f6d9d4c4bec9ced7f3bab7",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/runActions.ts",
+   "size": 5258,
+   "sha256": "1f8744ef96a5ba053474bda0fe4e077b7ab91ba5dbbd7c11174c97fb89236e68",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/simulate/SimulateStep.tsx",
+   "size": 7137,
+   "sha256": "2f2959fb90b9f816ee396b656fdd66cea44ffbb7082bcd9eae6ec8866a58ef4e",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/simulate/SimulationControlRoom.tsx",
+   "size": 14647,
+   "sha256": "542cd7749673a5655102f5dc1111216162e605d2f0e58342b2d030c786c1936d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/[projectId]/simulate/page.tsx",
+   "size": 8936,
+   "sha256": "3f3c5ca4e3589d306051fa791477c7e6f3eb2bb7fa17912718b30a332b461363",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/actions.ts",
+   "size": 1544,
+   "sha256": "972995f765cb9dc9f982a857159e90edd450caa019519877d5c043efdd9ba242",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/projects/page.tsx",
+   "size": 3087,
+   "sha256": "73eb31ac8c7281e092fd1d65d07975dda8d9a5181942b666fda20a9169243a1f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/reports/page.tsx",
+   "size": 593,
+   "sha256": "7530df184cb790d23a73425d2df2022a3fe7ad0dde2ee216d4347b67a320fc84",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/runs/page.tsx",
+   "size": 3557,
+   "sha256": "3e73552da17174ad95003ce1d006121a2b081c075e45dbab071284e2fdcaf081",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/settings/actions.ts",
+   "size": 1337,
+   "sha256": "4cc61928b2a2cc842d5b2cd7e2b2c17dc37444bfb2d0c0b7cade489cce6b3abe",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(app)/settings/page.tsx",
+   "size": 4676,
+   "sha256": "c3cef7c59da55db6b22ec29762821525c1d67a09bd4446ebfde7b5e0bb508f96",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(report)/layout.tsx",
+   "size": 284,
+   "sha256": "2ceebe1e0bd1d48f5161743dbc63b18dec0129e739e335bb9fecd7583c97994f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/(report)/projects/[projectId]/results/report/page.tsx",
+   "size": 7769,
+   "sha256": "23661228fb23cec1253b5b290805086778a9afff4af2390bb2f762bef00866c2",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/auth/request-code/route.ts",
+   "size": 7830,
+   "sha256": "fde7ccb1d5fdc9cfd2cd764b6bfa2249522bad6ebca2172775ec72cae5be205f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/auth/sign-out/route.ts",
+   "size": 966,
+   "sha256": "ee794beae9f10b3d420cc7d79e14871ceefbf4d329d4c9e72b5b761289c7513e",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/auth/verify-code/route.ts",
+   "size": 6495,
+   "sha256": "67f9b13fcefb6e583236c0bc0046d1151baabed3a67874f4b3e1b18e59a8e748",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/health/route.ts",
+   "size": 954,
+   "sha256": "f709699e5698c073b53985fb19f2b51dfd108f8849501deeb26b3193fe054042",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/me/activity/route.ts",
+   "size": 697,
+   "sha256": "7bf012a2f02e8479561b10cb3e055ef60b5f9b737b4eec828f9ec10e394e22fe",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/me/theme/route.ts",
+   "size": 1455,
+   "sha256": "bd9a235bbb0233039d5210a786bdcd5e84fbc1756cecd57a2a219a24253c0f99",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/projects/[projectId]/events/poll/route.ts",
+   "size": 1463,
+   "sha256": "7c4aa9fa6c7931656ed555c7ff67310eda2dbf1fc88dfdfb11a281f09982ee55",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/projects/[projectId]/events/route.ts",
+   "size": 4336,
+   "sha256": "cb0e45d60d16a205887ceb48ae29dbb77fa68207ffef7a6acc965b9300752c29",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/api/projects/[projectId]/runs/[runId]/telemetry/route.ts",
+   "size": 2146,
+   "sha256": "55d60aa723f1dfacc5221072ee399551831e7212a923927dadc47469b6d2ede3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/error.tsx",
+   "size": 1399,
+   "sha256": "c492067856824b1a65f6571d8eb24bc31bf860ed47fdcd20d2f977a76054b6ba",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/globals.css",
+   "size": 11709,
+   "sha256": "4277fe89f9eefac8081bff91fa3ddaae989509ce8cc3d7eab33021520f59ceaa",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/layout.tsx",
+   "size": 1682,
+   "sha256": "8483138a60f2ded69f6ce9f43d7b6d79c1edea6ad4a506796b914601a1fbb3ba",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/not-found.tsx",
+   "size": 787,
+   "sha256": "d5a580da1253ccbdda1881ecafa10a3e0366dc23c8f5126f8c19c16b6c6acda3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/page.tsx",
+   "size": 3250,
+   "sha256": "b6abcbd651de523255adfe19ff8c4bdfcd631f03bc2dc7808725350e15f31d93",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/sign-in/SignInForm.tsx",
+   "size": 7273,
+   "sha256": "b0651acf44d4e926cb61d4ef75e8f245335e227403c9882c73dcb440095009c0",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/sign-in/layout.tsx",
+   "size": 191,
+   "sha256": "3d0ea6d76eda66a02dbde82678a4be9e57f5f91f6bd34b221b2460c4fc7631d8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/app/sign-in/page.tsx",
+   "size": 1090,
+   "sha256": "385cc91beb9f06dd386a59b265377f01bc010b12c49e2ce9f7b31c80211d70d3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/README.md",
+   "size": 2086,
+   "sha256": "7abe814a4ad060173654b0e47e071d4fb23a252233187a09d2f366fec5e986f2",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/framework-notes.md",
+   "size": 4264,
+   "sha256": "11b7004b6d4df5daf38b0092a06739cf4b37ed129fb42cfb7e85263cc0ea9a88",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/integration-plan-timesfm-matraix-typesafe.md",
+   "size": 18884,
+   "sha256": "2fa7a9e996ee354936ecce96e75c61abac27bbc0fae5b9e601f86efb11a7f515",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/phase-status.md",
+   "size": 27138,
+   "sha256": "9d8995ce43ff967b54c7cc15d56cedec0ceb7d742e1322f9dd46ae4382b5a908",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/traceability.md",
+   "size": 11205,
+   "sha256": "b9cb4a14454b5ecab572041dcc6c0dc7df8cfd6bfc59797a8474102a44340f1d",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/ux-command-center-plan.md",
+   "size": 3508,
+   "sha256": "74863f30256b1bba920f61a3be682464eacbfddfc5f5b18256aeaec0e5c73beb",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/docs/ux-command-center.md",
+   "size": 14092,
+   "sha256": "1d2da2e6bd517515e6542faa6bb5488b34fe57bcc94d2cdbdd61aa481609e041",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/timesfm/backtest.py",
+   "size": 5102,
+   "sha256": "5f2f3489bcd8bf631ccd27d67dae591245619216498d9dcb8fd983a6c43d00c6",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/timesfm/results.json",
+   "size": 4405,
+   "sha256": "42761d3e48942d5b0b0fe45c1a9251837d2c7a3ea4b9ee6c4c992e7fbe1ed503",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/__pycache__/cases.cpython-311.pyc",
+   "size": 9516,
+   "sha256": "7adf94722363b875b39dabfe0f47d51d6c3fa9f691732bff1105b4077011b75b",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/__pycache__/run.cpython-311.pyc",
+   "size": 19699,
+   "sha256": "8b82e20dec600785058944ebcfde05cac4e61f19d5ee7a50528f1c4ac84a3a91",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/baseline-results.json",
+   "size": 621,
+   "sha256": "cdfe94000a721db64852821a8a259875f6bd57c773cb44ea8827bb81a496980f",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/baseline.ts",
+   "size": 1007,
+   "sha256": "a745e22e739bb90b8d35bad46b9972c5772f79e68eb571307500ec4b5aac4af3",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/cases.py",
+   "size": 7844,
+   "sha256": "4ac6f22acc9e1c27473f97f889c6891cd4cb0a6959ae0178fce81cfb28b2cf4a",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/results-names-only.json",
+   "size": 4070,
+   "sha256": "7086e1dce2180238a4c59e4724e8c53cdd3ad4c5dc1075471d8656151af35302",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/results-numeric.json",
+   "size": 238,
+   "sha256": "7e04adecdda784ee0903cdc4abc3a3c7441776ec4ac4dd25b486cc7a0b7fc576",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/results.json",
+   "size": 61949,
+   "sha256": "1f29747d8963e04b0f1d5c61759109b9917fe719cd6b7c3f14eea3406d6c5e80",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/run.py",
+   "size": 9199,
+   "sha256": "8c05693e9bd44a97204d2796df2b434d425b6cba4f658b4d255ec005894a0c97",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/run_names_only.py",
+   "size": 1482,
+   "sha256": "c015512ab1587a02bcd590273248bccd4e9827b689c80c1598b327d261fc9231",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/experiments/typesafe/run_numeric.py",
+   "size": 4428,
+   "sha256": "a08479f9a57019906842e1ef95a11586e968bb45b8f3addfae3f430b28419a9d",
+   "category": "experiment"
+  },
+  {
+   "path": "rf-persona-intelligence/local/docker-compose.yml",
+   "size": 663,
+   "sha256": "25192250c3db43b5b12f4686285789c51e40bf69d54fae98c17f4f7542a04d5c",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/local/setup.ps1",
+   "size": 10465,
+   "sha256": "002e7060caf467b66d1d8b8f39375a3f98c86de0827564f1f7bcc1767e76723d",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/local/start.ps1",
+   "size": 2491,
+   "sha256": "92e0c59f15ca3d8994aff472a5ab797d8c3db4cdfaf51405b048b8e503fe1fe2",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/next.config.ts",
+   "size": 1792,
+   "sha256": "36f3309a55ec4d05cd98c034d9ed8e7763c62406fd11965f81ad639265953886",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/package-lock.json",
+   "size": 318797,
+   "sha256": "1f92a9a16aea60c928b76c6b8559d4286342cce520919c10d68e0810de589955",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/package.json",
+   "size": 2449,
+   "sha256": "bee60f9feba33597475d72a57fa14d392e8a0a8cb369c597397bb750bdb499ca",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/playwright.config.ts",
+   "size": 1354,
+   "sha256": "97cdf70b28571300a4b33d92710ae73281888d0c0baeeeeecc3bb677fb9b48ec",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/postcss.config.mjs",
+   "size": 67,
+   "sha256": "08910ce1d5cd87d2167e9c78b77262bf985b3f07dc5037ff745ecd6a759fd0c0",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma.config.ts",
+   "size": 713,
+   "sha256": "4ef94b1e1377371efd3a0ff5cdbc065ad647a6ff09fd7abd41b2c0488e300594",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260916211445_init/migration.sql",
+   "size": 40200,
+   "sha256": "9ed425ee8d3ac58bde13c7bcdde65769dd9d0303f61e04be09aebcf234805f50",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260916211803_feature_flag_locked/migration.sql",
+   "size": 96,
+   "sha256": "0d8787271cddf02edf23372664e6864580587f7afc18f05c75668a26ff855aef",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260916222030_brief_locked_status/migration.sql",
+   "size": 58,
+   "sha256": "9bd65209ffa35d8935e9ae8c99f321560f8c2798ac174577a8fc14ad332d7214",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260921082404_telemetry_and_theme/migration.sql",
+   "size": 1437,
+   "sha256": "6f88550c895158f9910d4a443c4d9edb0fe7bfccc6878d1b60414010ca03d7a9",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260922023401_forecast_analysis/migration.sql",
+   "size": 1024,
+   "sha256": "36b21344bc0c706edf2bfca764f5be84bbeb45dde8dbd1a26355efc713b04567",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260922023657_population_sample/migration.sql",
+   "size": 689,
+   "sha256": "05c062ba35db2869126fea310dd3c4a2eea19df1234af941892c9b7a587bc2e9",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260922024632_judge_check/migration.sql",
+   "size": 750,
+   "sha256": "2cdee8380dedb00d22469244365b05cd257d7a358e1c09b73dd9d8fffb0de40e",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/20260922082111_cohort_population_sample/migration.sql",
+   "size": 77,
+   "sha256": "97835558fd7133938bf24de58f1a1ac61449b1b2859a7cb60d353bb69d586355",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/migrations/migration_lock.toml",
+   "size": 128,
+   "sha256": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/schema.prisma",
+   "size": 35888,
+   "sha256": "0ce4015fa6aec93e882034c5447f5a0cf112056c1fd607e40dd49a2ecaccec31",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/prisma/seed.ts",
+   "size": 4095,
+   "sha256": "09080a8cf6565583166c2336aa702becc338380c55ca9335868b967a45cb1f71",
+   "category": "database"
+  },
+  {
+   "path": "rf-persona-intelligence/proxy.ts",
+   "size": 4024,
+   "sha256": "bf7a8429bdb7ef7cd743091a5a5a2d8137190cab8a88e76f0cf6eb6b5a281127",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/demoLoad.ts",
+   "size": 4563,
+   "sha256": "5b221168ae10645b538fc7c5884f392151f9dc125badf2b1789dd5b3f9e30109",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/doctor.ts",
+   "size": 10817,
+   "sha256": "7728d7b690963af16f39c8f182c686c049eea910f0ab1120bf30810c535889a7",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/exportcheck.ts",
+   "size": 2102,
+   "sha256": "a80e27a075ae44f2ce646ad3e09a9923d6ba89569b2802e8f3238cf53abf8774",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/extractSeries.ts",
+   "size": 3128,
+   "sha256": "e84c7aba2aa2e6752a142f7938c6a92a0d3f74e000f1a2b7a3cd0cc7ee21e628",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/walkthrough.ts",
+   "size": 1725,
+   "sha256": "ab46502d912835ae4a1313093fb5e50a2600f1bab236b580bdc098080c308544",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/scripts/walkthrough4.ts",
+   "size": 4337,
+   "sha256": "6d1aeb4cea8532a08c9ed637c784808c592f88d5b8fb4c4ef34dde6f8cb606cb",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/services/timesfm/Dockerfile",
+   "size": 521,
+   "sha256": "645ae5cbfd4774974dcf43cd44df359e1dc90b063802ac6cfd69c760e5ccca41",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/services/timesfm/README.md",
+   "size": 818,
+   "sha256": "cbc644f57b14b1c098fd38769677584bf74603be98818dbff27154c611a78105",
+   "category": "documentation"
+  },
+  {
+   "path": "rf-persona-intelligence/services/timesfm/requirements.txt",
+   "size": 176,
+   "sha256": "ae5ec156b164bc2089332dee33189e6d9fe7f1d142b66689a6abfda3b0e67331",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/services/timesfm/server.py",
+   "size": 3782,
+   "sha256": "2a42acefcb181d4c6501a931a7b8dde1ae5aa80bfe0a08a5935f7a3601fad5b8",
+   "category": "infrastructure"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/config.ts",
+   "size": 1042,
+   "sha256": "d9edd16107717de5fc9ae4a99c3e6a8f3c080160b58507ac3928102a71ae4883",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/devBootstrap.ts",
+   "size": 5002,
+   "sha256": "8d7248f0e30afec10baa4c0d4fc28533f5cc250432f34be2d2918732c80f671b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/guard.ts",
+   "size": 3193,
+   "sha256": "0f2e61c43bb110ee23fe5b890847f5ef335fd489d8496a5c8415abef0bf4494b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/otp.ts",
+   "size": 6900,
+   "sha256": "2d19263e9134ad3581152837d4f964ed44f43117dec5d49c83dab04586e75e04",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/permissions.ts",
+   "size": 6989,
+   "sha256": "cfe1c2448363060bc4d254d3b4176044657a2e9b7f70244b1f1f6deaf5aa58ab",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/rateLimit.ts",
+   "size": 1903,
+   "sha256": "64378a37ba9c4c49404b6376250483cec953e68c611d438ca61e5427cd5ba6db",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/auth/session.ts",
+   "size": 4702,
+   "sha256": "de145ef8ec6e2ac108ff2eb9af570d7ac093ff197ef0ee70c1430f8a8695a846",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/demo/mintel.ts",
+   "size": 10050,
+   "sha256": "8eb3b7b0b2c5897a0ee06f5ea4979b08a2798f71ae91d0e5f8ba2667df3e3c65",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/demo/provision.ts",
+   "size": 16656,
+   "sha256": "4dc1756e1d9c751227974cd1f845ea1554dd09e53f70ba3678a73e1f59c9012d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/email/adapter.ts",
+   "size": 2902,
+   "sha256": "29ed4de52da295b37e2fabedbd448ba59a1a91f975dc4c73f8f26a8005d96e4f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/analysis.ts",
+   "size": 12713,
+   "sha256": "51a9795441b78340a46b7b7f8d61eb309904a3e6113ca1672d329202c2ebd6b9",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/gate.ts",
+   "size": 7045,
+   "sha256": "430983c926386728e5186ecae41b874147df55a00518b410a57e34989a44d6bb",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/series.ts",
+   "size": 4261,
+   "sha256": "e10358b307c4a3cc5639e82ef37f8022c3b7ec71f6ca47d51e926f103faa7322",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/stats.ts",
+   "size": 7431,
+   "sha256": "45b442b75ab02e92420e352f191396d996b5483c4574d3d72b2a619d7196207d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/timesfm.ts",
+   "size": 1686,
+   "sha256": "5fa09acc13b92f85e94e9f8bc5a26cab67c141140f633b917f2d9db3f5be696f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/trend.ts",
+   "size": 4515,
+   "sha256": "f82f9bcda245b255ed01016a99bc1c27f2af22e373efd5586a3cf6b336453d10",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/forecast/view.ts",
+   "size": 2139,
+   "sha256": "dfe853ec0f865eee113a3ec9855650bcf142121ab8c48b95abea825ed442fd79",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/integrity.ts",
+   "size": 11309,
+   "sha256": "42a6d299cb87e4d4514672d9811d0f754c71b00c276ee4e10bd5fac5687e017c",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/limits.ts",
+   "size": 1368,
+   "sha256": "048cd866827a302227400d85885ad5e1c12a97eaf4611eaabc81ba2b8f96758c",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/parse.ts",
+   "size": 11595,
+   "sha256": "22eef2032318c143547ab6f387ea9de432aeed2da8a17e834280b6c9aea77e5c",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/pipeline.ts",
+   "size": 24934,
+   "sha256": "a0b26c3ec599cb771f23fede2a33982ab2866de088c7e434abae51d7aeb20327",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/profile.ts",
+   "size": 7637,
+   "sha256": "31cce532ce41a349f19f0233618d41bbffe5b7c6ee73e65bc347462a689ef39a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/quality.ts",
+   "size": 4776,
+   "sha256": "92df8e1f1ba804b539b3b206993473ffbe86e918717565b914a1a9bc01b8f4d0",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ingest/sensitivity.ts",
+   "size": 4922,
+   "sha256": "157f563eec53fb6883384a63bce144e5c704f74bbd513afb74b356ab4fa7f42a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/judge/checks.ts",
+   "size": 5113,
+   "sha256": "67bccb7644b357a83a9d684a5f69234f667cd06fd1a6ce2205c01f12cf4ea4de",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/judge/typesafe.ts",
+   "size": 10083,
+   "sha256": "012918a85b9d4fa82868a02eb7ae94ae3699c62588050f663aab6d1411994e60",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/lib/audit.ts",
+   "size": 3565,
+   "sha256": "d3576d46f13e1fc7ca558ac3d0afc9d2c95c5cba7f50abce2eed3974a71b9d59",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/lib/env.ts",
+   "size": 11412,
+   "sha256": "7e7057b3ee8a2ffec45b257853848dc40b1bcd1e93db37454d567f1947040b04",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/lib/prisma.ts",
+   "size": 1989,
+   "sha256": "558194ce53b371e49d449a451c3dd9512b86baab8165d7c5ce248c1570953bcd",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/lib/request.ts",
+   "size": 974,
+   "sha256": "9672d7f298a5dfb8fe7654cf653ecf1f5fce5e4555ca74ad9c21c86c0e2ca1e2",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/lib/safeRedirect.ts",
+   "size": 709,
+   "sha256": "627d84c640b0c3ab363d895c7b8e964c8775cbb63de7b2142b55a9a83d2a3c51",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/model/anthropic.ts",
+   "size": 3998,
+   "sha256": "3b1be166283697da0d53fb10b08e2d7dc4706fcbeb03bdd7f24993d4e6081a81",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/model/client.ts",
+   "size": 7119,
+   "sha256": "1a068d20bcd49c2c96eb664fb3c8e1f5da0367637a68da2faf24e6f6d090d65b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/model/context.ts",
+   "size": 8787,
+   "sha256": "81d29506375ace45c0ba28d4b78d3242b37719feb898d45542ff0ea917daca8b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/model/mock.ts",
+   "size": 4896,
+   "sha256": "ee6e72239e9ede26f4c111a28e18e9205873d20e0c925d62f7f985a2f9de6c77",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/model/provider.ts",
+   "size": 5658,
+   "sha256": "c8c877e454c097db37f315a992403748a20529da825276641750ea37f762fd28",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/population/build.ts",
+   "size": 14938,
+   "sha256": "2edce0ab1d9ad39fd404c434057d6370ff7fd363aff25d52cf3d6ee8283d82aa",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/population/cohort.ts",
+   "size": 6205,
+   "sha256": "d84a8f1d53685955f92b596389d63542e1de97380533d0e76270fb33e3d390f5",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/population/core.ts",
+   "size": 11955,
+   "sha256": "1a12aa8ea278f4834aa841964e8d43ba77f0bf1a185dafd262bed7f67e8be681",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/population/service.ts",
+   "size": 10244,
+   "sha256": "1d080299b3a075a99e6e2114402b60aa798b415bf93eaee35a637c9d0c5f3474",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/queue/queue.ts",
+   "size": 7024,
+   "sha256": "09564deaac455855df94fbd4862c3bac87931b9550750d73d9a91e014d4680d8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/report/assemble.ts",
+   "size": 15806,
+   "sha256": "78e2ab9e23e0f265d69c88665243ba5e5ebb14a8a494c68a337471cfcf6b8cd8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/report/claimCheck.ts",
+   "size": 11009,
+   "sha256": "009528315028cf8c277cd17d0c84454ba43ad344ff52cfc4bde041a7b0aecc4c",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/report/export.ts",
+   "size": 7773,
+   "sha256": "32d3dacc1827acf21ef400d65996790eb74b6ac189543b93ddee0ec0b0937996",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/report/summary.ts",
+   "size": 6247,
+   "sha256": "1e6090eba77b41f002349e3ab5e44e44a6e8afc8883de3f51cf3de2fb5346883",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/adherence.ts",
+   "size": 5246,
+   "sha256": "4357a235092a3563ec6537e94d9350f4b02d0e39cea377698e036fccd6a60fbb",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/adherenceService.ts",
+   "size": 6354,
+   "sha256": "a79d977c4443c2de30c4d5e1dbbf70e4fed33c6461563d8792f9030f3728c23d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/antiHerd.ts",
+   "size": 8010,
+   "sha256": "424f383bba5e0d6d42182bad57a4dae857d4df5c9acaaaf7336158467214ef0b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/orchestrator.ts",
+   "size": 43662,
+   "sha256": "451395280e80717b17eab295f169e6bae96c3e6ca9356bf9beaf11d9ec1e5ed8",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/schemas.ts",
+   "size": 3116,
+   "sha256": "b9fecb4a1329a32c203996573f986e8b8450bc7be8e28e4270eb138a26e805a0",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/run/telemetry.ts",
+   "size": 3719,
+   "sha256": "5c10f3fa501f2c0248f8b44e140c2b765d3926bbcb00449ecd7b2c90a240233e",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/activity.ts",
+   "size": 1799,
+   "sha256": "f73733c11174e093485d4cbf2ec7d73abb91f1f573a7a589bbced4363a297ffb",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/admin.ts",
+   "size": 6780,
+   "sha256": "c121edad9912e3d3e811734c6c8a3a497950938301b1e370057e98a95a254669",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/brief.ts",
+   "size": 14177,
+   "sha256": "8b5b2b0aa0fe60fe885de3edcc7d2c13560da74b8aa43dc7663011c24ac3385b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/datasets.ts",
+   "size": 11856,
+   "sha256": "0984af5d95f32005cd01305a749133e3dc6d7d9ec3c02e2542d69fbe9016bec1",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/governance.ts",
+   "size": 10900,
+   "sha256": "25b5f14d4139717054a68d21a76627f95c3a4c5e5b3d18ab622f54c7a8c1e38d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/personas.ts",
+   "size": 20641,
+   "sha256": "a7caca2c0d2d8b57c204aeee5e0891360cee6f0db2d19acfe7ba6d90372177bd",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/projects.ts",
+   "size": 3715,
+   "sha256": "1277e365b65420def88513338314f96d7080e11e0b43c9d55f5cf5b852770f72",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/runs.ts",
+   "size": 13524,
+   "sha256": "14b7c1d8efefc1578eeabfa297f71dabea0d8c8c31dc537016277c211a368705",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/server/workflow.ts",
+   "size": 8414,
+   "sha256": "e9b173fdb16ec72f7c5a674d7f94c6cbc74077f11ea6122370bba66181df3963",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/storage/adapter.ts",
+   "size": 3151,
+   "sha256": "c2490c8ecac2f191fe4896f4fd8609e8da53fabd1051448d56baacdb85198f14",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/contract.ts",
+   "size": 14387,
+   "sha256": "93f1474da77fb9ba40294a8533092f3cc4c691fb88b87846b7fa7693dca61d8a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/emit.ts",
+   "size": 3553,
+   "sha256": "137b61aff9e28dfa0e857078b6a516b901f917893397b186945f5c5619923836",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/read.ts",
+   "size": 6192,
+   "sha256": "4aaf75a00c063b29b2c05c18bbfa460d584a27d9b55d870be17b86437b8bb5ce",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/reduce.ts",
+   "size": 20439,
+   "sha256": "4b03a7059d81938a99a8783623a750f60630110772527e563a72c3f238b7c1ac",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/scope.ts",
+   "size": 914,
+   "sha256": "d3a6fc76715803a50fe7a10bd017ae132066a1aabf7f43c6190b61ece3ea235d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/telemetry/status.ts",
+   "size": 6647,
+   "sha256": "0ee093aa3fda827b1d48f2597131e5ce6837eed9247e42934d64b2e9ec7155f4",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/BuildStatus.tsx",
+   "size": 2356,
+   "sha256": "43c2914096be2f508e8ed40190e8bb26156d060965ddae09f6abd1417d2d894f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/HydrationMarker.tsx",
+   "size": 582,
+   "sha256": "2edf5d1200a312e5a609203f59203b7b6d341b2c2b50adf6f757054a28c06c1f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/cn.ts",
+   "size": 166,
+   "sha256": "0c97f5ec0478867d5369a4369f811e1b779c7f2548f671ef252f1503a6392d9d",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/cohort/stats.ts",
+   "size": 2608,
+   "sha256": "1d06020a51dec2473508088bf02361e339300fdada03525d0037a6ffc7af1a4a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/ActivityFeed.tsx",
+   "size": 17219,
+   "sha256": "b52769fae29bd2812e665953e5467bf65d25d92adadc19d9f238cbc0c86bc7fc",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/ConnectionStatus.tsx",
+   "size": 1767,
+   "sha256": "ed3bde801a032af9885f3c4d4bfac5f33502d238bf832202234f14535e398943",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/DataFlowVisualization.tsx",
+   "size": 2928,
+   "sha256": "d18c3a69d4adca160c3788b63553475209c16facc2560e31081d05902241866a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/FindingSeverityBadge.tsx",
+   "size": 584,
+   "sha256": "edaa64a7046134cfe594d77067dbde749adb6c8b91a46bb5030275e22ad9fd0f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/Icon.tsx",
+   "size": 3599,
+   "sha256": "56cffd10b528cb3fcf3d61cb7194a41649a1771eaeb3422b9e142efe123581eb",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/LiveAnnouncer.tsx",
+   "size": 1432,
+   "sha256": "1e3c6da10b280be7e66e57052d0687c31d93aae12a05d7e7f0e82dac4cc2c872",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/LiveIndicator.tsx",
+   "size": 1185,
+   "sha256": "e09c4767be2d16aeb15a8b2db751432fcdd68214ac7d5a74e0a404faa7101855",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/LiveMetricChart.tsx",
+   "size": 5806,
+   "sha256": "9c1eda2852ceafcae10dc1bfd34ecf96c787a46b5fca3eb81a7e5b0d0e7d1ca9",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/MetricCard.tsx",
+   "size": 2162,
+   "sha256": "c70a38c3628424013cba9c9b83781edbc9bd69160149bb7b24eedffeeae74aec",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/PassFlagFailSummary.tsx",
+   "size": 3451,
+   "sha256": "fcc523879e9b89ca3e1268f6c88685f7b6eef973e94ee267f4f2deda9050a153",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/PersonaStateSummary.tsx",
+   "size": 2937,
+   "sha256": "b9c3b1631d7e3a47666aad4e1416eb529267bd69e4204213545bea936756a362",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/PreliminaryFindingsPanel.tsx",
+   "size": 3220,
+   "sha256": "4fe9299443c56da7e32ae0ea78a0a5b36aa2fcf78905d666ab37f129fdef334f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/PrintButton.tsx",
+   "size": 365,
+   "sha256": "a55932a6a34b51d7b717fdb8425a15650d221a9b6791ecc51710d5fe6af63fd7",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/ProcessingPipeline.tsx",
+   "size": 3648,
+   "sha256": "1f3cc66072b9d35835a8f22d53dd94fa6ed830c5b64f68f4ea48f5a922784514",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/ReducedMotionFallback.tsx",
+   "size": 413,
+   "sha256": "b505564320267b97a3729aba8460285ac93d1fa747c70b7e8f5c4ea667b173d3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/ReportModeLayout.tsx",
+   "size": 2418,
+   "sha256": "2811db826a71ba51d29a711cc01b7cbe27b62f1c31eaa12759dc30d59838de7e",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/RunStageTracker.tsx",
+   "size": 6178,
+   "sha256": "bd94a7b57121fb0e517e3dfb809fce8a781c4bcd43e2163861131e424be4cc26",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/SegmentDistributionBar.tsx",
+   "size": 4949,
+   "sha256": "a0d1b22d2b46fd68dde202e16dacc3d897b6292f9846d84cbeb42a75c0138865",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/SimulationNotice.tsx",
+   "size": 1139,
+   "sha256": "b521d1ec27978db0f62f8833b3208a8335c6165cfef5c8651105fac2d52e1d5f",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/States.tsx",
+   "size": 1997,
+   "sha256": "cf55d82842d2a564edb999043685e54979e64d83e7d2545f7491c8b668f625a6",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/StatusBadge.tsx",
+   "size": 1113,
+   "sha256": "5b5d3786ace493d76d5417306d9b01abff6bb2748be506d603d094bf038caec3",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/VariantComparisonTable.tsx",
+   "size": 2345,
+   "sha256": "9b73967718b480e762279b9bbfff484824dc9536c27db1258764b72078be1f3b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/components/tone.ts",
+   "size": 1288,
+   "sha256": "fa1255e69f823ffcf648ed98609df6d56279e467f0093bd7bb7c4793161e78b5",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/forms.tsx",
+   "size": 3481,
+   "sha256": "67c75148ab642da02450108d3c21e479afb40fe09833b0a8755b745fed0f2f38",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/live/transport.ts",
+   "size": 6963,
+   "sha256": "712e03b026955bfdd1a0883458d9356a6c0c39035e2cca98954472734233522a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/live/useReducedMotion.ts",
+   "size": 1111,
+   "sha256": "ba90586ef52ada18fbb6ba39687f2aab5f1703d95b17ededa3b4b56eb598a084",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/live/useTelemetryStream.ts",
+   "size": 4286,
+   "sha256": "1a29ec9687cfa398493d94091fa896ad05a699f110dc090cc123047084ef3ff5",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/ApplicationShell.tsx",
+   "size": 3671,
+   "sha256": "e2f1021746027f8b7c201222a81793512e86d95e3e2aae26c4a82a01ad4756d6",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/CollapsibleSideNavigation.tsx",
+   "size": 2580,
+   "sha256": "d0801d89c427f6419abaebe044cac22a5ac87e3e795f757779216d842457fb16",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/GlobalRunIndicator.tsx",
+   "size": 1942,
+   "sha256": "f3ce6cc15b79ed64fe5039a641c720ad6d1da410f30220f7e52aa9fc36eb4aed",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/ProjectSelector.tsx",
+   "size": 3474,
+   "sha256": "46415b4c6edc5039af64755d1a186484c85a644463c9931d20568e5cb1d89f31",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/ThemeSwitcher.tsx",
+   "size": 5176,
+   "sha256": "1be07143069fcb2f64fb17fda5bc6841218c51729e5ffc3eae07d8e6e046d64a",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/TopNavigation.tsx",
+   "size": 3657,
+   "sha256": "a46fc14e94b2b89938325c3d2e9dadf0b883fe2b99b5f0b6893b42361521c41c",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/UserMenu.tsx",
+   "size": 2394,
+   "sha256": "b7eb0b2fd41b760a8faea27e9d12e02866ce81434844d709c137a5a40bbf9648",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/WorkflowStepper.tsx",
+   "size": 4274,
+   "sha256": "ebb8803b4e75763591394c0a6b520c05ea3d2c2b8a8a761206f15f725305d15b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/nav.ts",
+   "size": 1040,
+   "sha256": "81c0c8d50ed0bcf4c59cb95ba85805a5bd95f63429d4ce42e65bde9fab3b37c6",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/shell/steps.ts",
+   "size": 1282,
+   "sha256": "c14d953800fa903de423c2e6f03330f02753aa208ff7f84e1deeb40c485aec9b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/src/ui/theme/theme.ts",
+   "size": 2348,
+   "sha256": "37d8f78277a3fc818558ce32cc342cfab642862311900d4fd344a65ee16c761b",
+   "category": "source"
+  },
+  {
+   "path": "rf-persona-intelligence/tailwind.config.ts",
+   "size": 2610,
+   "sha256": "d33f899d625f28a40c50837ccf8a99058b47e14062974593dda4bff1e94ee97b",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/component/activity-feed.test.tsx",
+   "size": 4528,
+   "sha256": "4adfffb865081d872d9c7b19f869b707c72fe23dc7920cb6b45b06577bf6b4db",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/component/command-center.test.tsx",
+   "size": 10380,
+   "sha256": "9a4cefb22d354dbd6c40ed5eb07857884198fe8c47419314073d3afbb7c879c8",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/component/setup-dom.ts",
+   "size": 723,
+   "sha256": "b748df55117ae7321cfaf02ae683509ea264f8d5deb18fc402d9d8835733988e",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/component/theme-switcher.test.tsx",
+   "size": 2432,
+   "sha256": "f1bd2a9d9bd72ff16432a163e140f569622e179740fd8ec0a3f1505fed966ce8",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/accessibility.spec.ts",
+   "size": 4571,
+   "sha256": "2cda799dc4052e21d0b031e972f64aa34f78f7b92e152a60e0df2f8548760960",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/auth.spec.ts",
+   "size": 5705,
+   "sha256": "6a3aee3dbcee58fb99aecaa0aa33425192c9c1c795034e99f30192592500e3f2",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/command-center.spec.ts",
+   "size": 12054,
+   "sha256": "ddcb8c8fd43732d94c491ed74a4e5024edabc01a506657280079a0a660de810c",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/fixtures.ts",
+   "size": 4326,
+   "sha256": "66c713d3423750579ab1f5a1abbb5072cada0fe27e0d1c10eb2951bb1ccf4cf9",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/results.spec.ts",
+   "size": 8557,
+   "sha256": "35415e4f5aed397ac88093ef0602b9cdb4d52d432f6de66d64d8a7d7a2b6833a",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/simulation.spec.ts",
+   "size": 5476,
+   "sha256": "0ae3a3c542132c50a382c3e32042f87de4408d7b7eaa704483d0e7145258e170",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/e2e/workflow.spec.ts",
+   "size": 8975,
+   "sha256": "6539cee2597569c6ae794601332e7817b7ec49263eea9c636c99b5af65c5018e",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/authorization.test.ts",
+   "size": 7652,
+   "sha256": "78ae2af8a3727614a9a0ca97d83c665812f9f19725d99b6ea9552993545b8728",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/demoProvision.test.ts",
+   "size": 5556,
+   "sha256": "7e14e22b5ac5fcb99f0a031685c94a79a2deb7228f2a4adcde34f64f4a9169f9",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/devBootstrap.test.ts",
+   "size": 4834,
+   "sha256": "61813ac2970ad4d896db35e5bf3c4121b919bc3aa9b981b8b25a59a220a01708",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/enrichment.test.ts",
+   "size": 12910,
+   "sha256": "b72511d2407d079babd23939f37bef02bada794ec0f13d40b56c1260ac745008",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/governance.test.ts",
+   "size": 18042,
+   "sha256": "c47aee20479008552dfa71de1c6044dd7e148dc33aa35cdb3937011524da4d4d",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/helpers.ts",
+   "size": 2167,
+   "sha256": "7a8473e6e54d16eeaee9c92a931f974df13d056ba6e5d1c32d3f801d817d4725",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/ingest.test.ts",
+   "size": 12358,
+   "sha256": "826e91695042927a5646a877ae3a2a360121ecc1054a3729c6989395d46ead04",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/otp-flow.test.ts",
+   "size": 6183,
+   "sha256": "dc3dd2fbae32e5b8d5e714ed5dc5c967607931584e5d5692ca71713a910224b6",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/queue.test.ts",
+   "size": 9290,
+   "sha256": "d9ca6dad07c3ba9175e36e85b1e02d3c97ff97ba15952f104077f33025eddd4b",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/rateLimit.test.ts",
+   "size": 3514,
+   "sha256": "fad761fe85726f5e67afc8459036df69d32583cc30904b00d1fe6cdf59ca5310",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/report.test.ts",
+   "size": 15921,
+   "sha256": "45bbc06cce000a40577bcfee5c8b915a2d3c5c33690ee574cd37f1253056f8db",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/run.test.ts",
+   "size": 21816,
+   "sha256": "fea5a3393c4d25684a0b4218bd477817a15d0d65a85c8395dbdeda16d2dad5cc",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/integration/telemetry.test.ts",
+   "size": 14202,
+   "sha256": "ee46ac8b8ea27099b2ce74300ffa38c5fc063755029e6d1e1b787c091508de85",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/setup.ts",
+   "size": 483,
+   "sha256": "a0be65621dabd80c2359212874c9ed8ac6456e6986aa0d83d24a3f7c80c230d0",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/adherence.test.ts",
+   "size": 4423,
+   "sha256": "efd0f97f8daf9a7fa88269110710d662cc1b0d2c901d6c240e64f395859f9165",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/antiHerd.test.ts",
+   "size": 5013,
+   "sha256": "3dbb8ac2cebf249bc9dc1a2a2b630b5a57f52dce307b960340caa85d4222385b",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/claimCheck.test.ts",
+   "size": 7940,
+   "sha256": "54e3f0dc0df1a5bf6031078d7c29830f27adb6a3c27cf771ec99c48e73e7d5c5",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/contrast.test.ts",
+   "size": 3495,
+   "sha256": "d4c4d7b6ca9dcce4c50b264128ead5d5a71a7570dcb4d84054a464e1807546d6",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/env.test.ts",
+   "size": 5332,
+   "sha256": "78c06b1d048c799f0f6daf3e1b1e1f0e09fcb15445355ce6ab289202fda56f68",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/forecast.test.ts",
+   "size": 6300,
+   "sha256": "69b8547f7d0de016295e5ce9077969771ff1e560bbcebabe1c35b5eb20c23ad6",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/integrity.test.ts",
+   "size": 7277,
+   "sha256": "24aebf703d4349dbc706e13db75690df4744763a8175e4b3741a0633caa59512",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/judge.test.ts",
+   "size": 2828,
+   "sha256": "67f4e5d51051e5e6ff050b8710d18827bc2906667fe2b61dfcbdd403a4c9fc85",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/mintel.test.ts",
+   "size": 3469,
+   "sha256": "1715ae473d81084b46c514816f5e65ed8eed3fa57830d6e96685c74fd350c106",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/model.test.ts",
+   "size": 9522,
+   "sha256": "e30cfed1c097a5f6497946477a2bddb9b5598313c0765fc6abd472c543382c7f",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/otp.test.ts",
+   "size": 7502,
+   "sha256": "1db1b5b44f0f159216e943d63b33ab23ba6cad8f18dcd2b071385c457c4057c3",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/parse.test.ts",
+   "size": 4128,
+   "sha256": "63b553d908324efc270dc22692ad0d3fe0376a8292d226001991cfcd8f27e344",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/permissions.test.ts",
+   "size": 5115,
+   "sha256": "4ce71b25e17dd47dd01825ea4777031f7c10998a413f41e1005724c77df32f1b",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/population.test.ts",
+   "size": 6906,
+   "sha256": "d4e5749d64d112fdad165d9fdf018c7e40b78cc91af1c0d6caea4869affdd825",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/profile.test.ts",
+   "size": 3247,
+   "sha256": "59d2bd67a15f5e1dcf3763afb880dbef12a8e0af185389236c09c2c7186a3b2d",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/quality.test.ts",
+   "size": 3586,
+   "sha256": "a427d69d39a726997394e916a16e9603f5fb9873b355e00304fe5f8e40316723",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/request.test.ts",
+   "size": 1339,
+   "sha256": "0eb7609f2f7df69b89e1da08931705d0a4a736b046c67cfb4dc32835c3df5beb",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/safeRedirect.test.ts",
+   "size": 1190,
+   "sha256": "6f16ed45bda4523ee832b9fe4114882258854fb132652ed20cf2bb0a46a92427",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/sensitivity.test.ts",
+   "size": 2291,
+   "sha256": "5fe8f3097995a6214e48accc36cf5eb8cf4c7371e8055c7f3868f5b046198fdc",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/status.test.ts",
+   "size": 3680,
+   "sha256": "dff27892de18d29988788c86ab28b6c70cc896a4fc1992dab418e05a74773674",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/telemetry-contract.test.ts",
+   "size": 4312,
+   "sha256": "38d2f52aa6ecd35060f0c75b4af7dc2af94eb0c2d04e48cfdb4259a5e5ea3962",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/telemetry-fixtures.ts",
+   "size": 1588,
+   "sha256": "2f37fb8774161da90466e298e67f13c91a09f2abadc6b13de2fefa3cf2326d6f",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/telemetry-reduce.test.ts",
+   "size": 8855,
+   "sha256": "6b3c77ef333b1784e2e90581cbc330d49a1212f1b9f40f3bb9c4756a3446745f",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/theme.test.ts",
+   "size": 1780,
+   "sha256": "16d074042f54d084a87856d1bde2e2f772ebb2155196f312c647b31e35732608",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tests/unit/upload-limits.test.ts",
+   "size": 944,
+   "sha256": "d486e009ec31eb2f9119571ca4c34c9535b0f9fd4be485e1b5ce435136c0c85e",
+   "category": "test"
+  },
+  {
+   "path": "rf-persona-intelligence/tsconfig.json",
+   "size": 962,
+   "sha256": "c7d182b2a2108ccae73f2dc78d74e6b1d35807d177386f68a1d2f5d3bf1482ad",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/vitest.config.ts",
+   "size": 651,
+   "sha256": "f8ba6c47be3a85a26eec948eca6a2f6186fd2d340689e801d1f4a2db1c6f97bd",
+   "category": "configuration"
+  },
+  {
+   "path": "rf-persona-intelligence/worker.ts",
+   "size": 8932,
+   "sha256": "5d5c791760969ca207343ce1eaf31d9a8247f4e9ef24ef654edfebce5b596816",
+   "category": "source"
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * DESIGN TOKENS — interim neutral layer.
+ *
+ * ⚠ Brand owner validation required for every token in the "brand" block below.
+ * The approved Ruder Finn brand kit was not available (PRD U5). Observed from the public
+ * site only: the primary logo asset is green. No hex value, typeface, clear-space rule or
+ * grid specification could be verified, so these are deliberate placeholders.
+ *
+ * To apply the real brand: replace the values in :root and the dark block. Nothing else
+ * in the codebase contains a literal colour or font name.
+ */
+:root {
+  color-scheme: light;
+
+  /* ── brand — Brand owner validation required ─────────────────────────── */
+  --color-brand: #0d6b4f;
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: #e6f2ed;
+  --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* ── neutrals ─────────────────────────────────────────────────────────── */
+  --color-bg: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-ink: #16191c;
+  --color-ink-muted: #474d53;
+  /* 4.57:1 against the page background and 4.95:1 against a card — the lightest value in this
+     hue that still clears WCAG AA for body text. An earlier #767d84 failed at 3.85:1. */
+  --color-ink-subtle: #6a7178;
+  --color-line: #e0e2dd;
+
+  /* ── semantic status (never colour-only; always paired with icon + text) ─ */
+  --color-ok: #1f6b34;        --color-ok-soft: #e4f3e8;
+  --color-warn: #8a5200;      --color-warn-soft: #fbeedb;
+  --color-danger: #9a1f1c;    --color-danger-soft: #fbe6e5;
+  --color-info: #0d5c8a;      --color-info-soft: #e2eff7;
+
+  /* ── evidence provenance — the product's core visual language ──────────── */
+  --color-observed: #1f6b34;   /* directly measured */
+  --color-derived: #0d5c8a;    /* computed from measurements */
+  --color-inferred: #8a5200;   /* model-inferred */
+  --color-simulated: #6b3fa0;  /* generated, not measured */
+
+  /* ── chart series (validated for CVD separation) ───────────────────────── */
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
+  --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #4a3aa7; --chart-8: #e34948;
+
+  /* ── scale ─────────────────────────────────────────────────────────────── */
+  --space-unit: 4px;
+  --radius-sm: 3px; --radius: 6px; --radius-lg: 10px;
+  --shadow-card: 0 1px 2px rgb(16 25 28 / 6%);
+  --shadow-pop: 0 8px 24px rgb(16 25 28 / 12%);
+  --width-content: 1240px; --width-prose: 72ch;
+  --motion-fast: 120ms; --motion-base: 200ms;
+  --focus-ring: 2px solid var(--color-brand);
+  --focus-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-brand: #4fb890; --color-brand-ink: #06231a; --color-brand-soft: #123027;
+    --color-bg: #121416; --color-surface: #1a1d20; --color-surface-raised: #21252a;
+    --color-ink: #e7e9e5; --color-ink-muted: #b6bcc2; --color-ink-subtle: #8b9298;
+    --color-line: #2a2e32;
+    --color-ok: #8ed3a3; --color-ok-soft: #16301f;
+    --color-warn: #e8bc7c; --color-warn-soft: #35260f;
+    --color-danger: #f0a19d; --color-danger-soft: #3a1917;
+    --color-info: #84c2e8; --color-info-soft: #122a3a;
+    --color-observed: #8ed3a3; --color-derived: #84c2e8;
+    --color-inferred: #e8bc7c; --color-simulated: #c4a3ee;
+    --chart-1: #3987e5; --chart-2: #d95926; --chart-3: #199e70; --chart-4: #c98500;
+    --chart-5: #d55181; --chart-6: #008300; --chart-7: #9085e9; --chart-8: #e66767;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-brand: #4fb890; --color-brand-ink: #06231a; --color-brand-soft: #123027;
+  --color-bg: #121416; --color-surface: #1a1d20; --color-surface-raised: #21252a;
+  --color-ink: #e7e9e5; --color-ink-muted: #b6bcc2; --color-ink-subtle: #8b9298;
+  --color-line: #2a2e32;
+  --color-ok: #8ed3a3; --color-ok-soft: #16301f;
+  --color-warn: #e8bc7c; --color-warn-soft: #35260f;
+  --color-danger: #f0a19d; --color-danger-soft: #3a1917;
+  --color-info: #84c2e8; --color-info-soft: #122a3a;
+  --color-observed: #8ed3a3; --color-derived: #84c2e8;
+  --color-inferred: #e8bc7c; --color-simulated: #c4a3ee;
+  --chart-1: #3987e5; --chart-2: #d95926; --chart-3: #199e70; --chart-4: #c98500;
+  --chart-5: #d55181; --chart-6: #008300; --chart-7: #9085e9; --chart-8: #e66767;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  /* Focus is always visible — never removed, only restyled (UX-04). */
+  :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: 2px; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  /* Skip link: first focusable element on every page. */
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    background: var(--color-brand); color: var(--color-brand-ink);
+    padding: 10px 16px; border-radius: 0 0 var(--radius) 0;
+  }
+  .skip-link:focus { left: 0; }
+}
+
+/* Motion is decorative only; every animated state has a static equivalent (UX-06). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
