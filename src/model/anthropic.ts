@@ -10,6 +10,7 @@
  */
 import { env } from '@/lib/env';
 import {
+  cacheReadMultiplier,
   estimateCostUsd,
   type ModelProvider,
   type ModelRequest,
@@ -53,9 +54,21 @@ interface AnthropicSuccess {
 // A long search turn can pause; it is sent back as it is and the server carries on.
 const MAX_CONTINUATIONS = 3;
 const WEB_SEARCH_USD = 0.01;
-// Prompt caching: a cache write costs 1.25x the input price (5-minute TTL), a cache read 0.1x.
+// Prompt caching: a cache write costs 1.25x the input price (5-minute TTL); a read, see cacheReadMultiplier.
 const CACHE_WRITE_MULTIPLIER = 1.25;
-const CACHE_READ_MULTIPLIER = 0.1;
+
+/**
+ * The shared instructions go first, marked for caching, so calls that share them (every persona in a
+ * roundtable) read them from the cache. What differs per call follows, uncached: a marker after
+ * unique text would only pay the write premium on bytes nobody reads back.
+ */
+function systemBlocks(request: ModelRequest) {
+  if (!request.sharedSystem) return request.system;
+  return [
+    { type: 'text', text: request.sharedSystem, cache_control: { type: 'ephemeral' } },
+    ...(request.system ? [{ type: 'text', text: request.system }] : []),
+  ];
+}
 
 /** The answer is the text written after the last search; what came before is narration. */
 function answerText(blocks: AnthropicContentBlock[]): string {
@@ -141,14 +154,11 @@ export class AnthropicProvider implements ModelProvider {
           },
           body: JSON.stringify({
             model: this.modelId,
-            // Automatic prompt caching: the stable prefix (system prompt, persona, evidence) is
-            // cached for five minutes, so repeated calls in a run read it at a tenth of the price.
-            cache_control: { type: 'ephemeral' },
             max_tokens: request.maxTokens ?? env().AI_MAX_TOKENS,
             ...(isLegacySampling(this.modelId)
               ? { temperature: request.temperature ?? env().AI_TEMPERATURE }
               : { thinking: { type: 'between_tools' } }),
-            system: request.system,
+            system: systemBlocks(request),
             messages,
             ...(search
               ? { tools: [{ type: isLegacySampling(this.modelId) ? 'web_search_20250305' : 'web_search_20260209', name: 'web_search', max_uses: request.webSearch!.maxUses }] }
@@ -200,12 +210,14 @@ export class AnthropicProvider implements ModelProvider {
 
       const sources = searchSources(blocks);
       // Cached tokens are priced as their input-token equivalent; the reported count is all input.
-      const pricedInput = inputTokens + cacheWriteTokens * CACHE_WRITE_MULTIPLIER + cacheReadTokens * CACHE_READ_MULTIPLIER;
+      const pricedInput = inputTokens + cacheWriteTokens * CACHE_WRITE_MULTIPLIER + cacheReadTokens * cacheReadMultiplier(this.modelId);
       return {
         ...base,
         text: answerText(blocks),
         inputTokens: inputTokens + cacheWriteTokens + cacheReadTokens,
         outputTokens,
+        cacheWriteTokens,
+        cacheReadTokens,
         costUsd: estimateCostUsd(this.modelId, pricedInput, outputTokens) + searches * WEB_SEARCH_USD,
         latencyMs: Date.now() - startedAt,
         outcome: stopReason === 'refusal' ? 'refused' : 'ok',

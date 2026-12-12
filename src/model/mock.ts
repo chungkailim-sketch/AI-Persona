@@ -407,6 +407,7 @@ export class MockProvider implements ModelProvider {
 
     const inputTokens =
       approximateTokens(request.system) +
+      approximateTokens(request.sharedSystem ?? '') +
       request.messages.reduce((s, m) => s + approximateTokens(m.content), 0);
 
     return {
