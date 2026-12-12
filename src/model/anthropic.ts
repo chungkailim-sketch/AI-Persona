@@ -41,12 +41,21 @@ interface AnthropicContentBlock {
 interface AnthropicSuccess {
   content: AnthropicContentBlock[];
   stop_reason: string | null;
-  usage: { input_tokens: number; output_tokens: number; server_tool_use?: { web_search_requests?: number } };
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_creation_input_tokens?: number;
+    cache_read_input_tokens?: number;
+    server_tool_use?: { web_search_requests?: number };
+  };
 }
 
 // A long search turn can pause; it is sent back as it is and the server carries on.
 const MAX_CONTINUATIONS = 3;
 const WEB_SEARCH_USD = 0.01;
+// Prompt caching: a cache write costs 1.25x the input price (5-minute TTL), a cache read 0.1x.
+const CACHE_WRITE_MULTIPLIER = 1.25;
+const CACHE_READ_MULTIPLIER = 0.1;
 
 /** The answer is the text written after the last search; what came before is narration. */
 function answerText(blocks: AnthropicContentBlock[]): string {
@@ -132,6 +141,9 @@ export class AnthropicProvider implements ModelProvider {
           },
           body: JSON.stringify({
             model: this.modelId,
+            // Automatic prompt caching: the stable prefix (system prompt, persona, evidence) is
+            // cached for five minutes, so repeated calls in a run read it at a tenth of the price.
+            cache_control: { type: 'ephemeral' },
             max_tokens: request.maxTokens ?? env().AI_MAX_TOKENS,
             ...(isLegacySampling(this.modelId)
               ? { temperature: request.temperature ?? env().AI_TEMPERATURE }
@@ -154,6 +166,8 @@ export class AnthropicProvider implements ModelProvider {
       }
 
       let inputTokens = 0;
+      let cacheWriteTokens = 0;
+      let cacheReadTokens = 0;
       let outputTokens = 0;
       let searches = 0;
       const blocks: AnthropicContentBlock[] = [];
@@ -175,6 +189,8 @@ export class AnthropicProvider implements ModelProvider {
         const payload = (await response.json()) as AnthropicSuccess;
         blocks.push(...payload.content);
         inputTokens += payload.usage?.input_tokens ?? 0;
+        cacheWriteTokens += payload.usage?.cache_creation_input_tokens ?? 0;
+        cacheReadTokens += payload.usage?.cache_read_input_tokens ?? 0;
         outputTokens += payload.usage?.output_tokens ?? 0;
         searches += payload.usage?.server_tool_use?.web_search_requests ?? 0;
         stopReason = payload.stop_reason;
@@ -183,12 +199,14 @@ export class AnthropicProvider implements ModelProvider {
       }
 
       const sources = searchSources(blocks);
+      // Cached tokens are priced as their input-token equivalent; the reported count is all input.
+      const pricedInput = inputTokens + cacheWriteTokens * CACHE_WRITE_MULTIPLIER + cacheReadTokens * CACHE_READ_MULTIPLIER;
       return {
         ...base,
         text: answerText(blocks),
-        inputTokens,
+        inputTokens: inputTokens + cacheWriteTokens + cacheReadTokens,
         outputTokens,
-        costUsd: estimateCostUsd(this.modelId, inputTokens, outputTokens) + searches * WEB_SEARCH_USD,
+        costUsd: estimateCostUsd(this.modelId, pricedInput, outputTokens) + searches * WEB_SEARCH_USD,
         latencyMs: Date.now() - startedAt,
         outcome: stopReason === 'refusal' ? 'refused' : 'ok',
         ...(sources.length ? { sources } : {}),
