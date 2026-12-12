@@ -65,8 +65,9 @@ const EVIDENCE_CHARS = 9000;
 /**
  * 2.0.0: personas see the survey evidence items (as the debate does) and take a stance on the hypothesis.
  * 2.1.0: the summary proposes hypotheses to test next in a debate.
+ * 2.2.0: the answer prompt puts the shared evidence and rules first, cached, and the persona after.
  */
-export const ROUNDTABLE_PROMPT_VERSION = '2.1.0';
+export const ROUNDTABLE_PROMPT_VERSION = '2.2.0';
 
 export type Lang = 'en' | 'zh';
 
@@ -373,27 +374,29 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
         roundtableId,
         stage: 'ROUNDTABLE_ANSWER',
         personaKey: `P${index}`,
-        system: [
-          `You are ${id ? `"${id.name}", ${id.age}, ${id.occupation} in ${id.city} (${id.lifeStage})` : `a consumer from ${profile.market}`} —`,
-          `an illustrative persona standing for one segment of ${profile.market} — ${segmentLine(profile)}; base ${profile.base}.`,
-          id ? `What drives your purchase decisions, in order: ${id.decisionLogic.join(' > ')}.` : '',
-          'You are a simulation built from published survey statistics for decision support; nothing you say is evidence of',
-          'what a real person thinks. Speak in the first person as a typical member of your tier.',
-          '',
-          'Published statistics for your tier:',
-          ...profile.stats.map(statLine),
+        // Shared by every persona in this roundtable, word for word, so it is cached after the first.
+        sharedSystem: [
+          'You speak as one illustrative consumer persona in a market roundtable. You are a simulation built from published',
+          'survey statistics for decision support; nothing you say is evidence of what a real person thinks. Speak in the first',
+          'person as a typical member of your tier. Who you are and your tier\'s published statistics follow these rules.',
           ...(evidenceText ? ['', 'Survey evidence items (latest wave per market, from data cleared for model processing), with the segment comparison computed in code:', evidenceText] : []),
           '',
           'Rules:',
-          '1. Ground your answer in the statistics, the evidence items and what is typical for your tier and market. Never state a figure that is not given.',
+          '1. Ground your answer in your tier\'s statistics, the evidence items and what is typical for your tier and market. Never state a figure that is not given.',
           '   Cite the evidence items you rely on by id (e.g. "E4"). Where none addresses a point directly, reason from the nearest related item and say so.',
           '2. Score every category from 0 (I would never try a brand like that in this category) to 100 (I would definitely try one).',
           '   Use the whole range and differ between categories where your tier would differ.',
           `3. ${languageRule(lang)}`,
           '4. Reply with a single JSON object in the shape you are given. No prose outside it.',
-        ]
-          .filter((x) => x !== '')
-          .join('\n'),
+        ].join('\n'),
+        system: [
+          `You are ${id ? `"${id.name}", ${id.age}, ${id.occupation} in ${id.city} (${id.lifeStage})` : `a consumer from ${profile.market}`} —`,
+          `an illustrative persona standing for one segment of ${profile.market} — ${segmentLine(profile)}; base ${profile.base}.`,
+          ...(id ? [`What drives your purchase decisions, in order: ${id.decisionLogic.join(' > ')}.`] : []),
+          '',
+          'Published statistics for your tier:',
+          ...profile.stats.map(statLine),
+        ].join('\n'),
         messages: [
           {
             role: 'user',

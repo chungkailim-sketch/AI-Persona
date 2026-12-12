@@ -29,6 +29,11 @@ export interface ModelRequest {
   /** Identifies the speaking persona, for the audit trail. Never a real person's identifier. */
   personaKey?: string;
   system: string;
+  /**
+   * Instructions shared word for word by many calls (rules, evidence). Sent ahead of `system` and
+   * marked for prompt caching, so the calls after the first read it at a fraction of the price.
+   */
+  sharedSystem?: string;
   /** Ordered turns. Untrusted material must already be wrapped by the caller. */
   messages: { role: 'user' | 'assistant'; content: string }[];
   /** JSON shape the answer must satisfy. The provider asks for it; the caller validates it. */
@@ -62,6 +67,9 @@ export interface ModelResponse {
   outputTokens: number;
   costUsd: number;
   latencyMs: number;
+  /** Input tokens written to and read from the prompt cache (included in inputTokens). */
+  cacheWriteTokens?: number;
+  cacheReadTokens?: number;
   outcome: 'ok' | 'refused' | 'invalid' | 'timeout' | 'rate_limited' | 'error';
   /** Present only when the outcome is not ok. Never shown to the browser. */
   errorMessage?: string;
@@ -87,6 +95,11 @@ const PRICE_PER_MTOK: Record<string, { input: number; output: number }> = {
   'claude-opus-4-5': { input: 15, output: 75 },
   'claude-haiku-4-5': { input: 1, output: 5 },
 };
+
+/** What a cache read costs as a share of the input price: a tenth, a twentieth on the 5.5 models. */
+export function cacheReadMultiplier(modelId: string): number {
+  return /^claude-(sonnet|opus)-5-5/.test(modelId) ? 0.05 : 0.1;
+}
 
 export function estimateCostUsd(modelId: string, inputTokens: number, outputTokens: number): number {
   const price = PRICE_PER_MTOK[modelId] ?? PRICE_PER_MTOK['claude-sonnet-5-5']!;

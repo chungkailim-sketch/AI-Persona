@@ -59,6 +59,7 @@ export interface CallOptions<T> {
   stage: string;
   personaKey?: string;
   system: string;
+  sharedSystem?: string;
   messages: ModelRequest['messages'];
   attachments?: ModelRequest['attachments'];
   schemaName: string;
@@ -169,6 +170,7 @@ export async function callModel<T>(options: CallOptions<T>): Promise<CallResult<
       stage: options.stage,
       personaKey: options.personaKey,
       system: options.system,
+      ...(options.sharedSystem ? { sharedSystem: options.sharedSystem } : {}),
       messages,
       attachments: options.attachments,
       schemaName: options.schemaName,
@@ -199,6 +201,13 @@ export async function callModel<T>(options: CallOptions<T>): Promise<CallResult<
             : 'the answer was not a complete JSON object (it may have been cut off at the output limit)';
         console.warn(`[model] ${options.schemaName} answer did not fit its schema (attempt ${attempt}, ${response.outputTokens} output tokens): ${issues}`);
       }
+    }
+
+    if (response.cacheWriteTokens || response.cacheReadTokens) {
+      // Token counts only, for measuring prompt caching; never prompt or answer text.
+      console.info(
+        `[model] cache stage=${options.stage} input=${response.inputTokens} write=${response.cacheWriteTokens ?? 0} read=${response.cacheReadTokens ?? 0} costUsd=${response.costUsd.toFixed(5)}`,
+      );
     }
 
     await prisma.modelCall.create({
