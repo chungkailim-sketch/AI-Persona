@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Icon } from '../components/Icon';
+import { can, isSystemRole } from '@/auth/permissions';
 
 export function UserMenu({ email, role, isAdmin }: { email: string; role: string; isAdmin: boolean }) {
   const router = useRouter();
+  // Decides only whether to show the link; the page itself checks the permission on the server.
+  const managesUsers = isSystemRole(role) && can({ userId: '', email, systemRole: role }, 'admin.users.manage');
   const item = 'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-ink outline-none data-[highlighted]:bg-bg';
   return (
     <Menu.Root>
@@ -34,6 +37,11 @@ export function UserMenu({ email, role, isAdmin }: { email: string; role: string
           {isAdmin && (
             <Menu.Item asChild className={item}>
               <Link href="/admin"><Icon name="shield" size={14} /> Admin</Link>
+            </Menu.Item>
+          )}
+          {managesUsers && (
+            <Menu.Item asChild className={item}>
+              <Link href="/admin/users"><Icon name="shield" size={14} /> Users and roles</Link>
             </Menu.Item>
           )}
           <Menu.Separator className="my-1 h-px bg-line" />

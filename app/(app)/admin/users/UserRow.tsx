@@ -9,6 +9,7 @@ const initial: AdminActionState = {};
 export interface UserRowProps {
   id: string;
   email: string;
+  displayName?: string | null;
   systemRole: string;
   status: string;
   lastLoginAt: string | null;
@@ -31,6 +32,7 @@ export function UserRow(p: UserRowProps) {
     <li className="border-t border-line px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
+          {p.displayName && <p className="truncate text-sm text-ink">{p.displayName}</p>}
           <p className="truncate font-mono text-xs text-ink">{p.email}</p>
           <p className="mt-0.5 text-xs text-ink-subtle">
             {p.status.toLowerCase()} · {p.projectCount}{' '}

@@ -21,6 +21,10 @@ export const SYSTEM_ROLES = [
 ] as const;
 export type SystemRole = (typeof SYSTEM_ROLES)[number];
 
+export function isSystemRole(v: string): v is SystemRole {
+  return (SYSTEM_ROLES as readonly string[]).includes(v);
+}
+
 export const PROJECT_ROLES = ['OWNER', 'COLLABORATOR', 'VIEWER'] as const;
 export type ProjectRole = (typeof PROJECT_ROLES)[number];
 
@@ -178,6 +182,16 @@ export function can(ctx: AuthContext, permission: Permission, projectId?: string
     return false;
   }
   return SYSTEM_ROLE_PERMISSIONS[ctx.systemRole].includes(permission);
+}
+
+/** What a system role carries, for the roles reference shown to administrators. */
+export function systemRolePermissions(role: SystemRole): readonly Permission[] {
+  return SYSTEM_ROLE_PERMISSIONS[role];
+}
+
+/** What a project role carries within its project, for the roles reference. */
+export function projectRolePermissions(role: ProjectRole): readonly Permission[] {
+  return PROJECT_ROLE_PERMISSIONS[role];
 }
 
 export function permissionsFor(ctx: AuthContext): Permission[] {

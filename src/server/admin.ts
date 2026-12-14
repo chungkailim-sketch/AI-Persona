@@ -16,6 +16,7 @@ import { authContextFor, revokeAllSessionsForUser, type SessionUser } from '@/au
 import { AuthorizationError } from '@/auth/guard';
 import { recordAudit } from '@/lib/audit';
 import { PROJECT_ROLES, type ProjectRole } from '@/auth/permissions';
+import { domainOf, normaliseEmail } from '@/auth/otp';
 
 export function isSystemRole(v: string): v is SystemRole {
   return (SYSTEM_ROLES as readonly string[]).includes(v);
@@ -85,6 +86,58 @@ export async function changeSystemRole(
     reason: `Role of ${before.email} changed by ${actor.email}`,
     ip: meta.ip ?? null,
   });
+}
+
+export interface NewUser {
+  email: string;
+  displayName?: string | null;
+  systemRole: SystemRole;
+  /** Optional first project and the role on it. Super administrators only, as with project access. */
+  projectId?: string | null;
+  projectRole?: ProjectRole | null;
+}
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Add a person before their first sign-in, with their role decided up front.
+ *
+ * The account is INVITED: it becomes ACTIVE only when they verify a sign-in code, exactly as an
+ * account created at sign-in does. The address must be on an active approved domain, because
+ * sign-in refuses any other — an account that can never sign in would only mislead.
+ */
+export async function addUser(actor: SessionUser, input: NewUser, meta: { ip?: string | null } = {}): Promise<{ id: string; email: string }> {
+  const ctx = await authContextFor(actor);
+  if (!can(ctx, 'admin.users.manage')) throw new AuthorizationError('admin.users.manage');
+  // The same escalation guard as changing a role: only a role below the actor's own.
+  if (!canAssignSystemRole(ctx, input.systemRole)) throw new AuthorizationError('admin.roles.assign');
+
+  const email = normaliseEmail(input.email);
+  if (!EMAIL_SHAPE.test(email) || email.length > 254) throw new Error('Enter a valid email address.');
+  const domain = domainOf(email);
+  const approved = domain ? await prisma.approvedDomain.findFirst({ where: { domain, active: true }, select: { id: true } }) : null;
+  if (!approved) throw new Error(`"${domain ?? email}" is not an approved domain, so this person could not sign in. Add the domain under Approved domains first.`);
+  if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) throw new Error('That address already has an account. Change its role in the list below.');
+
+  const wantsProject = Boolean(input.projectId && input.projectRole);
+  if (wantsProject && ctx.systemRole !== 'SUPER_ADMIN') throw new AuthorizationError('admin.users.manage');
+
+  const displayName = input.displayName?.trim().slice(0, 120) || null;
+  const user = await prisma.user.create({ data: { email, displayName, systemRole: input.systemRole, status: 'INVITED' }, select: { id: true, email: true } });
+
+  await recordAudit({
+    action: 'user.created',
+    targetType: 'user',
+    targetId: user.id,
+    actorUserId: actor.userId,
+    actorEmail: actor.email,
+    afterValue: { email, systemRole: input.systemRole, status: 'INVITED' },
+    reason: `${email} added as ${input.systemRole} by ${actor.email}`,
+    ip: meta.ip ?? null,
+  });
+
+  if (wantsProject) await setProjectAccess(actor, user.id, input.projectId!, input.projectRole!, meta);
+  return user;
 }
 
 export async function setUserStatus(

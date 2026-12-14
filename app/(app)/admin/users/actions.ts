@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { requireUserApi, AuthorizationError } from '@/auth/guard';
-import { changeSystemRole, setUserStatus, isSystemRole, setProjectAccess, isProjectRole } from '@/server/admin';
+import { addUser, changeSystemRole, setUserStatus, isSystemRole, setProjectAccess, isProjectRole } from '@/server/admin';
 import { clientIp } from '@/lib/request';
 
 export interface AdminActionState {
@@ -85,5 +85,31 @@ export async function setProjectAccessAction(
   } catch (e) {
     if (e instanceof AuthorizationError) return { error: 'Only a super administrator can change project access.' };
     return { error: e instanceof Error ? e.message : 'That change could not be applied.' };
+  }
+}
+
+export async function addUserAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const actor = await requireUserApi();
+  const email = String(formData.get('email') ?? '').trim();
+  const displayName = String(formData.get('displayName') ?? '').trim();
+  const role = String(formData.get('role') ?? '');
+  const projectId = String(formData.get('projectId') ?? '');
+  const projectRole = String(formData.get('projectRole') ?? '');
+  if (!email) return { error: 'Enter an email address.' };
+  if (!isSystemRole(role)) return { error: 'Choose a role.' };
+  if (projectId && !isProjectRole(projectRole)) return { error: 'Choose a role on the project.' };
+
+  try {
+    const h = await headers();
+    const user = await addUser(
+      actor,
+      { email, displayName, systemRole: role, projectId: projectId || null, projectRole: projectId && isProjectRole(projectRole) ? projectRole : null },
+      { ip: clientIp(h) },
+    );
+    revalidatePath('/admin/users');
+    return { ok: `${user.email} added. They can now sign in with that address; the account becomes active at their first sign-in.` };
+  } catch (e) {
+    if (e instanceof AuthorizationError) return { error: 'You cannot add a user with that role. You may only grant a role below your own.' };
+    return { error: e instanceof Error ? e.message : 'That user could not be added.' };
   }
 }

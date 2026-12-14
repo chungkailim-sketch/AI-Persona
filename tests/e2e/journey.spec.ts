@@ -100,18 +100,21 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByLabel('Hypothesis to test (optional)')).toHaveCount(0);
   await page.getByRole('radio', { name: /Every persona/ }).check();
   await page.getByRole('button', { name: 'Start the roundtable' }).click();
-  // Once finished, it joins the roundtable list with its key takeaways, latest first.
+  // Once finished, it joins the roundtable list (collapsed, latest first); its details show on the right.
   const latest = page.locator('[data-roundtable-entry="latest"]');
-  await expect(latest).toBeVisible({ timeout: 90_000 });
-  await expect(latest.getByText('8 of 8 answered')).toBeVisible();
-  await expect(latest.getByText('Key takeaways')).toBeVisible();
+  await expect(latest).toBeAttached({ timeout: 90_000 });
+  await expect(page.locator('#roundtables')).not.toHaveAttribute('open', '');
+  await openAll(page);
+  const detail = page.locator('[data-roundtable-detail="latest"]');
+  await expect(detail.getByText('8 of 8 answered')).toBeVisible();
+  await expect(detail.getByText('Key takeaways')).toBeVisible();
   await expect(page.getByText('Roundtable complete')).toHaveCount(0);
   await openAll(page);
   await shot(page, '4-roundtable');
 
   // Step 2, test a hypothesis the roundtable suggests: "Test this" pre-fills the one field.
-  await expect(latest.getByText('Hypotheses to test next')).toBeVisible();
-  await latest.getByRole('link', { name: 'Test this →' }).first().click();
+  await expect(detail.getByText('Hypotheses to test next')).toBeVisible();
+  await detail.getByRole('link', { name: 'Test this →' }).first().click();
   await expect(page.getByLabel('Hypothesis to test')).toHaveValue(/Premium-tier personas are more open/);
   await expect(page.getByLabel('Topic or motion to debate')).toHaveCount(0);
   await page.getByRole('button', { name: 'Test the hypothesis' }).click();
@@ -121,7 +124,7 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.getByText('4 of 8 approved personas argue — the half most relevant to the hypothesis')).toBeVisible();
   await expect(page.getByText('Hypothesis tests on this roundtable')).toBeVisible();
   // The verdict is listed under the roundtable it came from.
-  await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Hypothesis tests', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-roundtable-detail="latest"]').getByText('Hypothesis tests', { exact: true })).toBeVisible();
   await shot(page, '4b-debate');
 
   // Both languages, on request only: the roundtable is shown as asked, translated when the button is pressed.
@@ -151,7 +154,7 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await expect(page.locator('input[name="categories"]')).toHaveValue(/Pet supplies/);
   await expect(page.locator('input[name="categories"]')).not.toHaveValue(/Travel/);
   await page.getByRole('button', { name: 'Run a new roundtable' }).click();
-  await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Which of these would you buy from a Chinese brand online?')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-roundtable-entry="latest"]').getByText('Which of these would you buy from a Chinese brand online?')).toBeAttached({ timeout: 90_000 });
   await expect(page.locator('[data-roundtable-entry]')).toHaveCount(2);
   await expect(page.locator('#question textarea[name="question"]')).toHaveValue(/Chinese brand in\?/); // the form starts from the brief again
   await expect(page.getByText('Which of these would you buy from a Chinese brand online?').first()).toBeVisible();
@@ -166,6 +169,13 @@ test('from upload to a slide report in five steps', async ({ page }) => {
   await page.locator('a[href*="editRoundtable="]').first().click();
   await expect(page.getByText('Editing an earlier roundtable.')).toBeVisible();
   await expect(page.locator('input[name="categories"]')).not.toHaveValue('');
+
+  // The report has one slide per roundtable and per hypothesis test, after the roundtable slides.
+  await goAndHydrate(page, `/projects/${id}/report?lang=en`);
+  await expect(page.getByText('Roundtable 1 of 2', { exact: true })).toBeVisible();
+  await expect(page.getByText('Roundtable 2 of 2', { exact: true })).toBeVisible();
+  await expect(page.getByText('Hypothesis test 1 of 1', { exact: true })).toBeVisible();
+  await shot(page, '5a-report-log');
 
   // 5 Report
   await goAndHydrate(page, `/projects/${id}/results`);

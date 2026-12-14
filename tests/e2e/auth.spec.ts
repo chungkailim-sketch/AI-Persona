@@ -1,4 +1,4 @@
-import { test, expect, signInAs, goAndHydrate } from './fixtures';
+import { test, expect, signInAs, goAndHydrate, ensureApprovedDomain } from './fixtures';
 
 test.describe('unauthenticated visitors', () => {
   test('are sent to sign-in, and their destination is preserved', async ({ page }) => {
@@ -118,6 +118,32 @@ test.describe('an administrator', () => {
     await expect(row).toBeVisible();
     await expect(row.getByRole('button', { name: 'Change role' })).toHaveCount(0);
     await expect(row.getByRole('button', { name: 'Deactivate' })).toHaveCount(0);
+  });
+
+  test('adds a user with a role and finds Users and roles in the account menu', async ({ page }) => {
+    test.slow();
+    await ensureApprovedDomain('example.com');
+    await signInAs(page, 'e2e-useradmin@example.com', 'SUPER_ADMIN');
+    await goAndHydrate(page, '/dashboard');
+    await page.getByRole('button', { name: /Account menu/ }).click();
+    await expect(page.getByRole('menuitem', { name: 'Users and roles' })).toHaveAttribute('href', '/admin/users');
+    await page.keyboard.press('Escape');
+    await goAndHydrate(page, '/admin/users');
+    await expect(page.getByRole('heading', { name: 'Users and roles', level: 1 })).toBeVisible();
+
+    const email = `e2e-new-${Date.now()}@example.com`;
+    const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Add user' }) });
+    await form.getByLabel('Email').fill(email);
+    await form.getByLabel('Name (optional)').fill('New Person');
+    await form.locator('select[name="role"]').selectOption('AUDITOR');
+    await form.getByRole('button', { name: 'Add user' }).click();
+    await expect(page.getByText(`${email} added.`)).toBeVisible({ timeout: 30_000 });
+    const row = page.getByRole('listitem').filter({ hasText: email });
+    await expect(row).toContainText('invited');
+    await expect(row).toContainText('New Person');
+
+    await page.getByText('What each role can do').click();
+    await expect(page.getByText('Read-only oversight', { exact: false })).toBeVisible();
   });
 
   test('sees their own actions in the audit log', async ({ page }) => {
