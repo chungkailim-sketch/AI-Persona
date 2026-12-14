@@ -3,6 +3,8 @@ import { authContextFor } from '@/auth/session';
 import { SYSTEM_ROLES, can, canAssignSystemRole } from '@/auth/permissions';
 import { listUsers, listProjectAccess } from '@/server/admin';
 import { UserRow } from './UserRow';
+import { AddUser } from './AddUser';
+import { RolesReference } from './RolesReference';
 import { fmtDate } from '@/lib/time';
 
 export const metadata = { title: 'Users · Administration' };
@@ -39,12 +41,17 @@ export default async function AdminUsersPage() {
         </p>
       )}
 
-      <ul className="mt-6 flex max-w-4xl flex-col gap-2">
+      {canManage && assignable.length > 0 && <AddUser assignableRoles={assignable} projects={access?.projects.filter((p) => p.status !== 'ARCHIVED')} />}
+      <RolesReference />
+
+      <h2 className="mt-8 text-base text-ink">People ({users.length})</h2>
+      <ul className="mt-2 flex max-w-4xl flex-col gap-2">
         {users.map((u) => (
           <UserRow
             key={u.id}
             id={u.id}
             email={u.email}
+            displayName={u.displayName}
             systemRole={u.systemRole}
             status={u.status}
             lastLoginAt={u.lastLoginAt ? fmtDate(u.lastLoginAt) : null}
