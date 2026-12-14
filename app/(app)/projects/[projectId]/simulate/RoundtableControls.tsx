@@ -112,9 +112,9 @@ function QuestionEditor({ question, categories }: { question: string; categories
 }
 
 /** Edit, re-run, download and delete under one earlier roundtable. */
-export function RoundtableRecordActions({ projectId, roundtableId, status, canManage }: { projectId: string; roundtableId: string; status: string; canManage: boolean }) {
+export function RoundtableRecordActions({ projectId, roundtableId, status, canManage, compact = false }: { projectId: string; roundtableId: string; status: string; canManage: boolean; compact?: boolean }) {
   return (
-    <div className="px-5 pb-2 pt-1">
+    <div className={compact ? 'px-3.5 pb-2' : 'px-5 pb-2 pt-1'}>
       <RecordActions
         action={manageRoundtableAction}
         projectId={projectId}

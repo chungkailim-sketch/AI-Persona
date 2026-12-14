@@ -55,6 +55,8 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
   // (or one that stopped) is shown on its own, with its progress.
   const listed = history.filter((r) => r.status === 'COMPLETED' || r !== rt);
   const latestListed = rt?.status === 'COMPLETED' ? rt.id : null;
+  // The roundtable shown on the right: one picked from the list, else the latest.
+  const shownRt = (typeof search.rt === 'string' ? listed.find((r) => r.id === search.rt) : null) ?? listed[0] ?? null;
   const canRun = can(ctx, 'simulation.run', projectId) && (await projectModules(projectId)).has('roundtable');
   const roundtableOn = (await projectModules(projectId)).has('roundtable');
   const panelSize = (cast?.personas ?? []).filter((p) => onPanel(p.versions[0])).length;
@@ -251,18 +253,49 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
       )}
 
       {listed.length > 0 && (
-        <Collapsible title=<>Roundtables</> open={Boolean(latestListed)}>
-          <section aria-labelledby="rt-history" className="flex max-w-3xl flex-col gap-2">
-            {listed.map((r) => {
+        // Collapsed by default, like the hypothesis panel: a list of every roundtable on the left and
+        // the one chosen on the right. Picking one from a link opens the section on it.
+        <Collapsible id="roundtables" title=<>Roundtables</> note={`${listed.length} ${listed.length === 1 ? 'discussion' : 'discussions'}`} open={Boolean(search.rt)}>
+          <section aria-labelledby="rt-history" className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <h2 id="rt-history" className="sr-only">Roundtables</h2>
+            <nav aria-label="Roundtables" className="panel h-fit">
+              <ul className="flex flex-col divide-y divide-line">
+                {listed.map((r) => {
+                  const ok = r.answers.filter((a) => a.ok);
+                  const avg = ok.length ? Math.round(ok.reduce((t, a) => t + (a.overall ?? 0), 0) / ok.length) : null;
+                  const current = r.id === shownRt?.id;
+                  return (
+                    <li key={r.id} data-roundtable-entry={r.id === latestListed ? 'latest' : 'earlier'}>
+                      <Link
+                        href={`/projects/${projectId}/simulate?rt=${r.id}#roundtables` as Route}
+                        aria-current={current ? 'true' : undefined}
+                        className={`block px-3.5 py-2 hover:bg-bg ${current ? 'border-l-2 border-brand bg-brand-soft/40' : 'border-l-2 border-transparent'}`}
+                      >
+                        <span className="line-clamp-2 text-xs text-ink">
+                          {r.id === latestListed && <span className="mr-1.5 rounded-sm border border-brand/40 bg-brand-soft px-1 py-px text-[10px] font-medium text-brand">Latest</span>}
+                          {r.question}
+                        </span>
+                        <span className="mt-0.5 block text-[10.5px] text-ink-subtle">
+                          {[fmtDateTime(r.createdAt), r.status === 'COMPLETED' ? 'completed' : r.status === 'FAILED' ? 'failed' : 'stopped', avg !== null ? `openness ${avg}` : null, testsPer.get(r.id) ? `${testsPer.get(r.id)} test(s)` : null].filter(Boolean).join(' · ')}
+                        </span>
+                      </Link>
+                      <RoundtableRecordActions projectId={projectId} roundtableId={r.id} status={r.status} canManage={canRun} compact />
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            {shownRt && (() => {
+              const r = shownRt;
               const summary = r.summary as unknown as RoundtableSummary | null;
               const ok = r.answers.filter((a) => a.ok);
               const avg = ok.length ? Math.round(ok.reduce((t, a) => t + (a.overall ?? 0), 0) / ok.length) : null;
               const rows = [...r.answers].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0));
+              const tests = allDebates.filter((d) => d.roundtableId === r.id);
               return (
-                <div key={r.id} className="panel" data-roundtable-entry={r.id === latestListed ? 'latest' : 'earlier'}>
-                <details open={r.id === latestListed} className="group">
-                  <summary className="flex cursor-pointer flex-col gap-0.5 px-5 py-3">
-                    <span className="text-xs text-ink-subtle">
+                <article className="panel min-w-0" aria-label="Roundtable details" data-roundtable-detail={r.id === latestListed ? 'latest' : 'earlier'}>
+                  <div className="flex flex-col gap-1 px-5 py-4">
+                    <p className="text-xs text-ink-subtle">
                       {r.id === latestListed && <span className="mr-1.5 rounded-sm border border-brand/40 bg-brand-soft px-1.5 py-px font-medium text-brand">Latest</span>}
                       {fmtDateTime(r.createdAt)} {TZ_LABEL}
                       {' · '}
@@ -270,28 +303,24 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                       {' · '}
                       {`${r.answers.length} of ${r.total} answered`}
                       {avg !== null && <>{' · '}{`Average openness ${avg}`}</>}
-                      {testsPer.get(r.id) ? <>{' · '}{`${testsPer.get(r.id)} hypothesis test(s)`}</> : null}
-                    </span>
-                    <span className="text-sm font-semibold text-ink">{r.question}</span>
-                    {summary?.consensus && <span className="text-sm text-ink-muted">{summary.consensus}</span>}
-                    {summary && summary.takeaways.length > 0 && (
-                      <span className="mt-1.5 block">
-                        <span className="block text-xs font-semibold uppercase tracking-wide text-ink-muted">Key takeaways</span>
-                        <span className="mt-1 flex flex-col gap-0.5 text-sm text-ink">
-                          {summary.takeaways.map((t) => <span key={t} className="flex gap-2"><span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink-subtle" />{t}</span>)}
-                        </span>
-                      </span>
-                    )}
-                    <span className="mt-1 text-xs text-link group-open:hidden">Open for every answer</span>
-                  </summary>
-                  <div className="flex flex-col gap-4 border-t border-line px-5 py-4">
-                    <ul className="flex flex-wrap gap-1.5">
+                    </p>
+                    <h3 className="text-base font-semibold text-ink">{r.question}</h3>
+                    <ul className="mt-1 flex flex-wrap gap-1.5">
                       {r.categories.map((c) => (
                         <li key={c} className="rounded-sm border border-line bg-bg px-2 py-0.5 text-xs text-ink-muted">{c}</li>
                       ))}
                     </ul>
+                    {summary?.consensus && <p className="mt-2 text-sm text-ink-muted">{summary.consensus}</p>}
+                    {summary && summary.takeaways.length > 0 && (
+                      <div className="mt-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Key takeaways</p>
+                        <ul className="mt-1 flex flex-col gap-0.5 text-sm text-ink">
+                          {summary.takeaways.map((t) => <li key={t} className="flex gap-2"><span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink-subtle" />{t}</li>)}
+                        </ul>
+                      </div>
+                    )}
                     {r.hypothesis && (
-                      <div className="flex flex-col gap-1">
+                      <div className="mt-2 flex flex-col gap-1">
                         <p className="text-sm text-ink-muted"><span className="font-semibold text-ink">Hypothesis: </span>{r.hypothesis}</p>
                         <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                           <span>Positions on the hypothesis, given alone:</span>
@@ -301,8 +330,55 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                         </p>
                       </div>
                     )}
-                    {r.failureReason && <p className="text-sm text-warn">{r.failureReason}</p>}
-                    <ul className="flex flex-col divide-y divide-line">
+                    {r.failureReason && <p className="mt-2 text-sm text-warn">{r.failureReason}</p>}
+                  </div>
+                  {(suggestionsOf(r).length > 0 || tests.length > 0) && (
+                    <div className="flex flex-col gap-2 border-t border-line px-5 py-3">
+                      {suggestionsOf(r).length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypotheses to test next</p>
+                          <ul className="mt-1 flex flex-col gap-1">
+                            {suggestionsOf(r).map((h) => (
+                              <li key={h} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-ink">
+                                <span className="min-w-0 flex-1">{h}</span>
+                                {canTest(r) && <Link href={testHref(r.id, h) as Route} className="shrink-0 text-xs font-semibold text-link hover:underline">Test this →</Link>}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {tests.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypothesis tests</p>
+                          <ul className="mt-1 flex flex-col gap-1">
+                            {tests.map((d) => {
+                              const v = verdictOf(d);
+                              return (
+                                <li key={d.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                                  {v && VERDICT[v] ? (
+                                    <span className={`rounded-sm border px-1.5 py-px text-[11px] font-medium ${VERDICT[v].cls}`}>{VERDICT[v].label}</span>
+                                  ) : (
+                                    <span className="rounded-sm border border-line px-1.5 py-px text-[11px] text-ink-subtle">{d.status.toLowerCase()}</span>
+                                  )}
+                                  <Link href={`/projects/${projectId}/simulate?debate=${d.id}#debate` as Route} className="min-w-0 flex-1 text-ink hover:text-link hover:underline">{d.hypothesis || d.topic}</Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {rtLang && r.id === rt?.id && (
+                    <div className="px-5 pt-1">
+                      <TranslationNote projectId={projectId} kind="roundtable" id={r.id} {...rtLang} canRun={canRun} />
+                    </div>
+                  )}
+                  <details className="group border-t border-line">
+                    <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-ink">
+                      {`Every answer (${rows.length})`}
+                    </summary>
+                    <ul className="flex flex-col divide-y divide-line border-t border-line px-5">
                       {rows.map((a) => {
                         const p = personas.get(a.personaId);
                         const b = band(a.overall ?? 0);
@@ -326,58 +402,13 @@ export default async function RoundtableStepPage(props: PageProps<'/projects/[pr
                         );
                       })}
                     </ul>
-                  </div>
-                </details>
-                {(suggestionsOf(r).length > 0 || allDebates.some((d) => d.roundtableId === r.id)) && (
-                  <div className="flex flex-col gap-2 border-t border-line px-5 py-3">
-                    {suggestionsOf(r).length > 0 && (
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypotheses to test next</p>
-                        <ul className="mt-1 flex flex-col gap-1">
-                          {suggestionsOf(r).map((h) => (
-                            <li key={h} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-ink">
-                              <span className="min-w-0 flex-1">{h}</span>
-                              {canTest(r) && <Link href={testHref(r.id, h) as Route} className="shrink-0 text-xs font-semibold text-link hover:underline">Test this →</Link>}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {allDebates.some((d) => d.roundtableId === r.id) && (
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hypothesis tests</p>
-                        <ul className="mt-1 flex flex-col gap-1">
-                          {allDebates.filter((d) => d.roundtableId === r.id).map((d) => {
-                            const v = verdictOf(d);
-                            return (
-                              <li key={d.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                                {v && VERDICT[v] ? (
-                                  <span className={`rounded-sm border px-1.5 py-px text-[11px] font-medium ${VERDICT[v].cls}`}>{VERDICT[v].label}</span>
-                                ) : (
-                                  <span className="rounded-sm border border-line px-1.5 py-px text-[11px] text-ink-subtle">{d.status.toLowerCase()}</span>
-                                )}
-                                <Link href={`/projects/${projectId}/simulate?debate=${d.id}#debate` as Route} className="min-w-0 flex-1 text-ink hover:text-link hover:underline">{d.hypothesis || d.topic}</Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-                {rtLang && r.id === rt?.id && (
-                  <div className="px-5 pt-1">
-                    <TranslationNote projectId={projectId} kind="roundtable" id={r.id} {...rtLang} canRun={canRun} />
-                  </div>
-                )}
-                <RoundtableRecordActions projectId={projectId} roundtableId={r.id} status={r.status} canManage={canRun} />
-                </div>
+                  </details>
+                </article>
               );
-            })}
+            })()}
           </section>
         </Collapsible>
       )}
-
 
       {debateOn && (castReady || allDebates.length > 0) && (
         <Collapsible title=<>Step 2 · Test a hypothesis</> note="agent swarm debate" open={Boolean(search.debate || search.edit || search.test) || debateRunning}>

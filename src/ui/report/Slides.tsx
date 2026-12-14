@@ -2,7 +2,8 @@
  * The roundtable report as 16:9 slides, in the order of the RF sample report:
  *
  *   cover → about the engine → market potential (map) → market entry (heatmap) → the cast →
- *   the roundtable → openness heatmap and takeaways → one profile per persona → communications
+ *   the roundtable → openness heatmap and takeaways → every roundtable and hypothesis test, one
+ *   slide each → one profile per persona → communications
  *   recommendation → method and limits.
  *
  * Every figure is computed in code (src/roundtable/report.ts); the model's words (quotes, takeaways,
@@ -13,7 +14,8 @@ import type { ReactNode } from 'react';
 import { ReportLogos } from './ReportLogos';
 import { cn } from '../cn';
 import { band, ENTRY_WEIGHTS, GEO_GATE, PILLAR_LABEL, PILLAR_SHORT, POTENTIAL_WEIGHTS, TIERS, type Pillar, type TierKey } from '@/roundtable/marketIndex';
-import type { Report, ReportPersona } from '@/roundtable/report';
+import type { Report, ReportHypothesisEntry, ReportPersona, ReportRoundtableEntry } from '@/roundtable/report';
+import { fmtDate } from '@/lib/time';
 import { MarketMap, TIER_FILL } from './MarketMap';
 import { MarketHeader, PersonaAvatar, PersonaCard, TierHeader, keyStats } from './PersonaCard';
 import { FitBox, ScaledSlide } from './ScaledSlide';
@@ -357,6 +359,133 @@ function Roundtable({ r, page }: { r: Report; page: number }) {
         <ul className="flex flex-wrap gap-1.5">{r.roundtable.categories.map((c) => <li key={c} className="rounded-sm border border-line px-2 py-0.5 text-[11.5px] text-ink-muted">{c}</li>)}</ul>
       </div>
     </Slide>
+  );
+}
+
+// ── 6b Every roundtable and hypothesis test, one slide each ─────────────────────
+
+const LOG_SOURCE = 'Source: simulated RF AI Persona roundtables and agent-swarm debates on Mintel Global Consumer survey data. Figures computed in code; summaries as written by the model.';
+const VERDICT_TEXT = { supported: 'Supported', not_supported: 'Not supported', mixed: 'Mixed' } as const;
+const VERDICT_CLS = {
+  supported: 'bg-[var(--heat-high)] text-[var(--heat-high-ink)]',
+  not_supported: 'bg-[var(--heat-low)] text-[var(--heat-low-ink)]',
+  mixed: 'bg-[var(--heat-mid)] text-[var(--heat-mid-ink)]',
+} as const;
+
+function logSlideCount(r: Report): number {
+  const { roundtables, hypotheses } = r.log;
+  // A single roundtable with no tests is already the roundtable slide; the log adds nothing.
+  return roundtables.length > 1 || hypotheses.length > 0 ? roundtables.length + hypotheses.length : 0;
+}
+
+function RoundtableLogSlide({ e, no, of, tests, page }: { e: ReportRoundtableEntry; no: number; of: number; tests: ReportHypothesisEntry[]; page: number }) {
+  const answered = e.bands.willing + e.bands.depends + e.bands.unlikely;
+  const w = (n: number) => (answered ? (n / answered) * 100 : 0);
+  return (
+    <Slide section={`Roundtable ${no} of ${of}`} title={`“${e.question}”`} page={page} source={LOG_SOURCE}>
+      <div className="grid h-full grid-cols-[1.35fr_1fr] gap-5">
+        <div className="flex min-h-0 flex-col gap-3">
+          <p className="text-[12px] text-ink-subtle">
+            {[e.completedAt ? fmtDate(e.completedAt) : null, `${e.answered} of ${e.total} personas answered`, e.average !== null ? `average openness ${e.average}` : null, e.isMock ? 'mock provider' : null].filter(Boolean).join(' · ')}
+          </p>
+          <div className="rounded-md bg-brand-deep px-4 py-3 text-brand-deep-ink">
+            <p className="text-[12px] font-bold uppercase tracking-wide text-[var(--color-highlight)]">Consensus</p>
+            <p className="mt-1 text-[15px] font-semibold leading-snug">{e.consensus ?? '—'}</p>
+          </div>
+          {e.takeaways.length > 0 && (
+            <Panel title="Key takeaways"><Bullets items={e.takeaways} /></Panel>
+          )}
+          <ul className="flex flex-wrap gap-1.5">{e.categories.map((c) => <li key={c} className="rounded-sm border border-line px-2 py-0.5 text-[11px] text-ink-muted">{c}</li>)}</ul>
+        </div>
+        <div className="flex min-h-0 flex-col gap-3">
+          <div className="rounded-md border border-line p-3">
+            <p className="text-[12px] font-bold uppercase tracking-wide text-brand">Openness of the panel</p>
+            {/* SVG, not inline styles: the content security policy refuses style attributes. */}
+            <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-2 h-4 w-full overflow-hidden rounded-sm" aria-hidden>
+              <rect x={0} y={0} width={w(e.bands.willing)} height={4} fill="var(--heat-high)" />
+              <rect x={w(e.bands.willing)} y={0} width={w(e.bands.depends)} height={4} fill="var(--heat-mid)" />
+              <rect x={w(e.bands.willing) + w(e.bands.depends)} y={0} width={w(e.bands.unlikely)} height={4} fill="var(--heat-low)" />
+            </svg>
+            <p className="mt-1.5 text-[12px] text-ink-muted">{`${e.bands.willing} willing · ${e.bands.depends} depends · ${e.bands.unlikely} not keen`}</p>
+          </div>
+          <Panel title={tests.length ? 'Hypotheses tested' : 'Hypotheses to test'}>
+            {tests.length ? (
+              <ul className="flex flex-col gap-1.5">
+                {tests.map((t) => (
+                  <li key={t.id} className="flex items-start gap-2">
+                    <span className={cn('mt-px shrink-0 rounded-sm px-1.5 py-px text-[10.5px] font-bold', t.verdict ? VERDICT_CLS[t.verdict] : 'border border-line')}>{t.verdict ? VERDICT_TEXT[t.verdict] : 'No verdict'}</span>
+                    <span>{t.hypothesis}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : e.suggested.length ? <Bullets items={e.suggested} /> : <p className="text-ink-subtle">None recorded.</p>}
+          </Panel>
+        </div>
+      </div>
+    </Slide>
+  );
+}
+
+function HypothesisLogSlide({ h, no, of, page }: { h: ReportHypothesisEntry; no: number; of: number; page: number }) {
+  return (
+    <Slide section={`Hypothesis test ${no} of ${of}`} title={h.hypothesis} page={page} source={LOG_SOURCE}>
+      <div className="flex h-full flex-col gap-3">
+        <div className="flex items-start gap-4 rounded-md bg-brand-deep px-4 py-3 text-brand-deep-ink">
+          <span className={cn('shrink-0 rounded-sm px-2.5 py-1 text-[14px] font-extrabold', h.verdict ? VERDICT_CLS[h.verdict] : 'border border-current')}>{h.verdict ? VERDICT_TEXT[h.verdict] : 'No verdict'}</span>
+          <p className="text-[14px] leading-snug">{h.conclusion ?? '—'}</p>
+        </div>
+        <p className="text-[12px] text-ink-subtle">
+          {[h.roundtableNo ? `Tested on roundtable ${h.roundtableNo}` : 'Run on its own', `${h.rounds} round(s) of debate`, h.completedAt ? fmtDate(h.completedAt) : null, h.isMock ? 'mock provider' : null].filter(Boolean).join(' · ')}
+        </p>
+        <div className="grid min-h-0 flex-1 grid-cols-3 items-start gap-3">
+          <Panel title="Arguments for">{h.argumentsFor.length ? <Bullets items={h.argumentsFor} /> : '—'}</Panel>
+          <Panel title="Arguments against">{h.argumentsAgainst.length ? <Bullets items={h.argumentsAgainst} /> : '—'}</Panel>
+          <Panel title="Recommendations">{h.recommendations.length ? <Bullets items={h.recommendations} /> : '—'}</Panel>
+        </div>
+      </div>
+    </Slide>
+  );
+}
+
+/** Each roundtable in date order, each followed by the hypothesis tests run on it; then tests run on their own. */
+function logOrder(r: Report): ({ kind: 'rt'; e: ReportRoundtableEntry; no: number } | { kind: 'h'; h: ReportHypothesisEntry; no: number })[] {
+  const { roundtables, hypotheses } = r.log;
+  const hNo = new Map(hypotheses.map((h, i) => [h.id, i + 1]));
+  const out: ReturnType<typeof logOrder> = [];
+  roundtables.forEach((e, i) => {
+    out.push({ kind: 'rt', e, no: i + 1 });
+    for (const h of hypotheses.filter((x) => x.roundtableNo === i + 1)) out.push({ kind: 'h', h, no: hNo.get(h.id)! });
+  });
+  for (const h of hypotheses.filter((x) => x.roundtableNo === null)) out.push({ kind: 'h', h, no: hNo.get(h.id)! });
+  return out;
+}
+
+function RoundtableLog({ r, start, fold }: { r: Report; start: number; fold: boolean }) {
+  if (!logSlideCount(r)) return null;
+  const { roundtables, hypotheses } = r.log;
+  const items = logOrder(r);
+  const slides = items.map((x, i) => (
+    <div key={`${x.kind}-${x.kind === 'rt' ? x.e.id : x.h.id}`} id={`log-${x.kind === 'rt' ? x.e.id : x.h.id}`} className="scroll-mt-32">
+      {x.kind === 'rt' ? (
+        <RoundtableLogSlide e={x.e} no={x.no} of={roundtables.length} tests={hypotheses.filter((h) => h.roundtableNo === x.no)} page={start + i} />
+      ) : (
+        <HypothesisLogSlide h={x.h} no={x.no} of={hypotheses.length} page={start + i} />
+      )}
+    </div>
+  ));
+  if (!fold) return <>{slides}</>;
+  return (
+    <SlideGroup
+      id="roundtable-log"
+      title="All roundtables and hypothesis tests"
+      count={items.length}
+      chips={items.map((x) => ({
+        id: `log-${x.kind === 'rt' ? x.e.id : x.h.id}`,
+        label: x.kind === 'rt' ? <span>{`Roundtable ${x.no}`}</span> : <span className="text-ink-subtle">{`Hypothesis ${x.no}`}</span>,
+      }))}
+    >
+      {slides}
+    </SlideGroup>
   );
 }
 
@@ -813,6 +942,7 @@ export function SlideDeck({ r, modules, brand, extras = [], geo = [], foldProfil
   const castStart = at(castPages(r).length);
   const roundtablePage = at(1);
   const heatStart = at(chunk(r.cast.filter((p) => p.answer), 15).length);
+  const logStart = at(logSlideCount(r));
   const profileStart = at(profiled.length);
   const commsPage = at(1);
   // GEO: four slides per uploaded audit, then plans and creative briefs added from the Results step.
@@ -831,6 +961,7 @@ export function SlideDeck({ r, modules, brand, extras = [], geo = [], foldProfil
       <CastSlides r={r} start={castStart} />
       <Roundtable r={r} page={roundtablePage} />
       <Heatmaps r={r} start={heatStart} />
+      <RoundtableLog r={r} start={logStart} fold={foldProfiles} />
       {foldProfiles && profiled.length > 1 ? (
         <SlideGroup
           id="persona-profiles"
