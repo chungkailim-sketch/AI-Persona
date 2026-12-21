@@ -42,6 +42,7 @@ import {
   type Stance,
 } from '@/run/schemas';
 import { measureAntiHerd, requiredChallengers } from '@/run/antiHerd';
+import { clip } from '@/lib/text';
 
 export const PROMPT_VERSION = '1.0.0';
 
@@ -529,7 +530,7 @@ export async function executeRun(runId: string): Promise<RunOutcome> {
           personaKey: key,
           seed: deriveSeed(seed, 'independent', key),
           responseType: 'assessment',
-          content: a.rationale.slice(0, 4000),
+          content: clip(a.rationale, 4000),
           sentiment: a.stance,
           scores: { confidence: a.confidence, evidenceCited: a.evidenceCited, uncertainties: a.uncertainties },
         })),
@@ -539,7 +540,7 @@ export async function executeRun(runId: string): Promise<RunOutcome> {
           stimulusId: brief.stimuli[0] ? (run.config!.stimulusIds[0] ?? null) : null,
           seed: deriveSeed(seed, 'reaction', key),
           responseType: 'reaction',
-          content: r.verbatim.slice(0, 4000),
+          content: clip(r.verbatim, 4000),
           sentiment: r.reaction,
           scores: { intensity: r.intensity, drivers: r.drivers, barriers: r.barriers },
         })),
@@ -893,7 +894,7 @@ export async function executeRun(runId: string): Promise<RunOutcome> {
           findingId: finding.id,
           personaKey: c.personaKey,
           position: `challenge (${c.value.severity})`,
-          evidenceNote: c.value.challenge.slice(0, 4000),
+          evidenceNote: clip(c.value.challenge, 4000),
         },
       });
     }

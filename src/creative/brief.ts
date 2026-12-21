@@ -28,6 +28,7 @@ import { loadReport } from '@/roundtable/report';
 import { projectContext } from '@/server/projectContext';
 import type { CommsPlan } from '@/roundtable/schemas';
 import { BRIEF_FIELDS, type CreativeBriefContent } from './fields';
+import { clip } from '@/lib/text';
 
 export const CREATIVE_PROMPT_VERSION = '2.0.0';
 const MAX_SHOTS = 12;
@@ -287,8 +288,8 @@ export async function updateCreativeBrief(user: SessionUser, projectId: string, 
   const current = advice.content as unknown as CreativeBriefContent | null;
   if (advice.status !== 'COMPLETED' || !current) throw new JourneyRefused(['Only a finished brief can be edited.']);
   const fields: Record<string, string> = {};
-  for (const f of BRIEF_FIELDS) fields[f.key] = (edit.fields[f.key] ?? current.fields[f.key] ?? '').toString().slice(0, 2000).trim();
-  const shots = edit.shots.map((s) => ({ title: s.title.slice(0, 120).trim(), prompt: s.prompt.slice(0, 2000).trim() })).filter((s) => s.prompt).slice(0, MAX_SHOTS);
+  for (const f of BRIEF_FIELDS) fields[f.key] = clip((edit.fields[f.key] ?? current.fields[f.key] ?? '').toString(), 2000);
+  const shots = edit.shots.map((s) => ({ title: clip(s.title, 120), prompt: clip(s.prompt, 2000) })).filter((s) => s.prompt).slice(0, MAX_SHOTS);
   await prisma.advice.update({ where: { id: briefId }, data: { content: { ...current, fields, shots, edited: true } as object } });
   await recordAudit({ action: 'creative_brief.edited', targetType: 'project', targetId: projectId, projectId, actorUserId: user.userId, actorEmail: user.email, reason: advice.question });
 }

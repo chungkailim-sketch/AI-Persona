@@ -27,6 +27,7 @@ import { band } from './marketIndex';
 import { selectPersonas, type Selection } from './selection';
 import { gatherDebateEvidence, DebateRefused } from '@/debate/sources';
 import { renderComparison, renderEvidenceItems, type EvidenceItem, type SegmentComparison } from '@/debate/evidence';
+import { clip } from '@/lib/text';
 
 /** What a roundtable shows every persona: the same evidence object a debate stores. */
 export interface RoundtableEvidence {
@@ -66,8 +67,9 @@ const EVIDENCE_CHARS = 9000;
  * 2.0.0: personas see the survey evidence items (as the debate does) and take a stance on the hypothesis.
  * 2.1.0: the summary proposes hypotheses to test next in a debate.
  * 2.2.0: the answer prompt puts the shared evidence and rules first, cached, and the persona after.
+ * 2.3.0: the cast identity prompt states the length of each short field, so a card text is written whole.
  */
-export const ROUNDTABLE_PROMPT_VERSION = '2.2.0';
+export const ROUNDTABLE_PROMPT_VERSION = '2.3.0';
 
 export type Lang = 'en' | 'zh';
 
@@ -185,6 +187,9 @@ export async function executeCast(input: CastJobInput): Promise<{ cohortId: stri
           'Choose the three statistics (by id) that best characterise the tier for a reader. For each of the three decision',
           'drivers, give the id of the statistic that best evidences it (empty if none does) — its share is shown as the',
           "driver's score.",
+          'Keep the short fields short, as whole words and finished phrases: occupation under 80 characters, life stage under 100',
+          '(for example "Married with two school-age children"), each decision driver one to three words, and the one-liner one',
+          'sentence under 220 characters that sums the person up.',
           languageRule(input.language),
           'Reply with a single JSON object in the shape you are given. No prose outside it.',
         ].join('\n'),
@@ -199,8 +204,8 @@ export async function executeCast(input: CastJobInput): Promise<{ cohortId: stri
               ...profile.stats.map(statLine),
               `STAT IDS: ${profile.stats.map((s) => s.id).join(' | ')}`,
               '',
-              'Respond with JSON: { "name": string, "age": number, "gender": string, "occupation": string, "city": string, "lifeStage": string, ' +
-                '"decisionLogic": [string, string, string], "drivers": [{ "factor": string, "statId": string }], "keyStatIds": [string, string, string], "oneLiner": string }',
+              'Respond with JSON: { "name": string, "age": number, "gender": string, "occupation": string (under 80 characters), "city": string, "lifeStage": string (under 100 characters), ' +
+                '"decisionLogic": [string, string, string], "drivers": [{ "factor": string, "statId": string }], "keyStatIds": [string, string, string], "oneLiner": string (one sentence, under 220 characters) }',
             ]
               .filter(Boolean)
               .join('\n'),
@@ -280,7 +285,7 @@ async function writeCast(cohortId: string, seeds: CastSeed[], notes: string[]): 
             personaVersionId: version.id,
             group: 'attitudes',
             key: `${x.statement}|${x.response}`,
-            label: `"${x.statement}" → ${x.response}`.slice(0, 200),
+            label: clip(`"${x.statement}" → ${x.response}`, 200),
             value: `${x.share}% vs ${x.overall}% of all adults in ${s.market} (+${x.diff} pp)`,
             origin: 'OBSERVED' as const,
             confidence,
@@ -410,7 +415,7 @@ export async function executeRoundtable(roundtableId: string): Promise<{ roundta
               '',
               'Give: a one- or two-sentence quote answering the question in your own voice (under 40 words); a score and a short',
               'reason for every category; the conditions that would make you try; the barriers that would stop you; and a profile —',
-              'two to four mindset traits (label and value, e.g. "Brand loyalty": "Low"), how a brand can reach you, what holds you',
+              'two to four mindset traits (label and value, each a few words, e.g. "Brand loyalty": "Low"), how a brand can reach you, what holds you',
               'back, and what brand communications should do to win you. List the ids of the evidence items you relied on.',
               ...(rt.hypothesis
                 ? [

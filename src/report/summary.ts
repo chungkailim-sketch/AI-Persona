@@ -4,6 +4,7 @@
  */
 import { weightedShare } from '@/population/core';
 import { prisma } from '@/lib/prisma';
+import { clip } from '@/lib/text';
 import type { AssembledReport } from '@/report/assemble';
 
 export interface CallRow {
@@ -231,8 +232,8 @@ export async function findingsDetail(runId: string, findingId: string | null, ro
       .filter((a) => finalOf.get(a.personaKey) === want && !a.content.startsWith('[MOCK]'))
       .sort((a, b) => (conf(b) ?? 0) - (conf(a) ?? 0))
       .slice(0, 2)
-      .map((a) => ({ persona: a.personaKey, segment: segmentOf.get(a.personaKey) ?? a.personaKey, stance: want, confidence: conf(a), text: a.content.slice(0, 420) }));
-  const mockQuotes = assessments.slice(0, 2).map((a) => ({ persona: a.personaKey, segment: segmentOf.get(a.personaKey) ?? a.personaKey, stance: a.sentiment ?? '', confidence: conf(a), text: a.content.slice(0, 420) }));
+      .map((a) => ({ persona: a.personaKey, segment: segmentOf.get(a.personaKey) ?? a.personaKey, stance: want, confidence: conf(a), text: clip(a.content, 420) }));
+  const mockQuotes = assessments.slice(0, 2).map((a) => ({ persona: a.personaKey, segment: segmentOf.get(a.personaKey) ?? a.personaKey, stance: a.sentiment ?? '', confidence: conf(a), text: clip(a.content, 420) }));
   const quotes = [...quote('confirm'), ...quote('dispute')];
 
   return {

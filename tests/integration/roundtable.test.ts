@@ -166,7 +166,7 @@ describe('simplified journey: cast and roundtable', () => {
     await startComparison();
     expect(await db.job.count({ where: { kind: 'roundtable_compare' } })).toBe(1);
     const cmp = await executeComparison({ beforeId: roundtableId });
-    expect(cmp.promptVersions).toEqual({ before: '1.0.0', after: '2.2.0' });
+    expect(cmp.promptVersions).toEqual({ before: '1.0.0', after: '2.3.0' });
     expect(cmp.answered).toEqual({ before: 6, after: 6 });
     expect(cmp.cells).toHaveLength(2 * 8);
     expect(cmp.samples).toHaveLength(5);
@@ -243,7 +243,7 @@ describe('simplified journey: cast and roundtable', () => {
     const { roundtableId } = await requestRoundtable(owner, projectId, 'en', 'all', HYPOTHESIS);
     expect((await executeRoundtable(roundtableId)).status).toBe('COMPLETED');
     const rt = await db.roundtable.findUniqueOrThrow({ where: { id: roundtableId }, include: { answers: true } });
-    expect(rt.promptVersion).toBe('2.2.0');
+    expect(rt.promptVersion).toBe('2.3.0');
     // The summary proposes what to test next in a debate.
     expect((rt.summary as { hypotheses: string[] }).hypotheses.length).toBeGreaterThan(0);
     expect(rt.answers.map((a) => a.personaId).sort()).toEqual(personas.slice(0, 4).map((p) => p.id).sort());
