@@ -17,20 +17,24 @@ const age = z.preprocess((v) => {
   return typeof n === 'number' && Number.isFinite(n) ? Math.round(Math.min(85, Math.max(18, n))) : 35;
 }, z.number());
 
-/** The illustrative identity written onto a cast card. */
+/**
+ * The illustrative identity written onto a cast card. The caps are generous margins over what the
+ * prompt asks for (occupation 80, life stage 100, one-liner 220 characters), so an answer a little
+ * over is shortened on a word, not cut through one.
+ */
 export const CastIdentity = z
   .object({
     name: text(60),
     age,
     gender: text(30),
-    occupation: text(80),
+    occupation: text(100),
     city: text(60),
-    lifeStage: text(80),
-    decisionLogic: strings(3, 40),
+    lifeStage: text(140),
+    decisionLogic: strings(3, 60),
     /** For each decision driver, the statistic that evidences it (shown as the driver's score). */
-    drivers: list(z.object({ factor: text(40), statId: text(6) }), 4).transform((a) => a.filter((d) => d.factor)),
+    drivers: list(z.object({ factor: text(60), statId: text(6) }), 4).transform((a) => a.filter((d) => d.factor)),
     keyStatIds: strings(3, 6),
-    oneLiner: text(200),
+    oneLiner: text(300),
   })
   .refine((r) => r.name.length > 0, { message: 'No name.' });
 export type CastIdentity = z.infer<typeof CastIdentity>;
@@ -70,7 +74,7 @@ export const RoundtableAnswerShape = z
     profile: z.preprocess(
       (v) => (v && typeof v === 'object' ? v : {}),
       z.object({
-        mindset: list(z.object({ label: text(40), value: text(60) }), 4).transform((a) => a.filter((m) => m.label)),
+        mindset: list(z.object({ label: text(60), value: text(120) }), 4).transform((a) => a.filter((m) => m.label)),
         howToReach: strings(4, 200),
         holdsBack: strings(4, 200),
         commsAdvice: strings(4, 300),

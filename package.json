@@ -21,7 +21,8 @@
     "traceability": "tsx src/traceability/generate.ts",
     "test:integration": "vitest run tests/integration",
     "doctor": "tsx scripts/doctor.ts",
-    "demo:load": "tsx scripts/demoLoad.ts"
+    "demo:load": "tsx scripts/demoLoad.ts",
+    "audit:text": "tsx scripts/audit-text.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1141.0",

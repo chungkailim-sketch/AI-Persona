@@ -299,6 +299,18 @@ async function loop(): Promise<void> {
       .catch((e: unknown) => log('[roundtable-compare] could not start', { error: e instanceof Error ? e.message : String(e) }));
   }
 
+  // A one-off, read-only scan for text that was cut off mid-word and stored that way, when asked for.
+  // It logs counts, paths and lengths only, never the text. Set TEXT_AUDIT=on, read the log, set it off.
+  if (process.env.TEXT_AUDIT === 'on') {
+    void import('@/audit/truncatedText')
+      .then(async ({ scanForCutText }) => {
+        const { findings, scanned } = await scanForCutText();
+        for (const f of findings) log('[text-audit] cut text', { ...f });
+        log('[text-audit] done', { ...scanned, places: findings.length, likely: findings.filter((f) => f.confidence === 'likely').length, rows: findings.reduce((t, f) => t + f.count, 0) });
+      })
+      .catch((e: unknown) => log('[text-audit] failed', { error: e instanceof Error ? e.message : String(e) }));
+  }
+
   const reclaimTimer = setInterval(() => {
     void reclaimStalled()
       .then((n) => { if (n > 0) log('reclaimed stalled jobs', { count: n }); })

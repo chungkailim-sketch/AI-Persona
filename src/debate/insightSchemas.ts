@@ -5,6 +5,7 @@
  * answer that does not fit is repaired once and then recorded as a failure.
  */
 import { z } from 'zod';
+import { clip, KNOWN_CUT_LENGTHS } from '@/lib/text';
 
 /**
  * Lenient field types. A long report that runs a little over a length, returns seven items where
@@ -13,7 +14,20 @@ import { z } from 'zod';
  */
 export const toText = (v: unknown): string =>
   v == null ? '' : typeof v === 'string' ? v : Array.isArray(v) ? v.map(toText).join('; ') : typeof v === 'object' ? Object.values(v as object).map(toText).join(' — ') : String(v);
-export const text = (max: number) => z.preprocess(toText, z.string()).transform((s) => s.trim().slice(0, max));
+/**
+ * A length-capped text field. A cap is a limit on size, not a way to write a shorter answer: text that
+ * runs over is shortened on a whole sentence or word, with an ellipsis (see `clip`), and the overrun is
+ * logged (lengths only) so a cap that is too tight for what the model really writes gets noticed and
+ * raised, not silently chopped mid-word. Callers that want short text should also say so in the prompt.
+ */
+export const text = (max: number) => {
+  KNOWN_CUT_LENGTHS.add(max);
+  return z.preprocess(toText, z.string()).transform((s) => {
+    const t = s.trim();
+    if (t.length > max) console.warn(`[model] a text field ran past its limit and was shortened: ${t.length} > ${max} characters`);
+    return clip(t, max);
+  });
+};
 export const list = <T extends z.ZodTypeAny>(item: T, max: number) =>
   z.preprocess((v) => (v == null ? [] : Array.isArray(v) ? v : [v]), z.array(item)).transform((a) => a.slice(0, max));
 export const strings = (max: number, each: number) => list(text(each), max).transform((a) => a.filter(Boolean));
