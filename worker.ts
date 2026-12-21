@@ -311,6 +311,19 @@ async function loop(): Promise<void> {
       .catch((e: unknown) => log('[text-audit] failed', { error: e instanceof Error ? e.message : String(e) }));
   }
 
+  // A one-off repair of text stored cut off mid-word (see src/audit/repairCutText.ts), when asked for:
+  // TEXT_REPAIR=dry only counts; TEXT_REPAIR=apply ends each cut string on a whole word with an ellipsis.
+  // It logs counts only. Set it, read the log, set it off.
+  if (process.env.TEXT_REPAIR === 'dry' || process.env.TEXT_REPAIR === 'apply') {
+    void import('@/audit/repairCutText')
+      .then(async ({ repairCutText }) => {
+        const run = await repairCutText({ apply: process.env.TEXT_REPAIR === 'apply' });
+        for (const r of run.results) log('[text-repair] place', { table: r.table, column: r.column, path: r.path, cap: r.cap, strings: r.strings });
+        log('[text-repair] done', { mode: run.apply ? 'apply' : 'dry', rowsAffected: run.rowsAffected, rowsChanged: run.rowsChanged, skipped: run.skipped, strings: run.results.reduce((t, r) => t + r.strings, 0) });
+      })
+      .catch((e: unknown) => log('[text-repair] failed', { error: e instanceof Error ? e.message : String(e) }));
+  }
+
   const reclaimTimer = setInterval(() => {
     void reclaimStalled()
       .then((n) => { if (n > 0) log('reclaimed stalled jobs', { count: n }); })

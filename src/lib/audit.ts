@@ -93,6 +93,7 @@ export const AUDIT_ACTIONS = [
   'project.member.removed',
   'breakglass.granted',
   'breakglass.used',
+  'data.text_repaired',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
